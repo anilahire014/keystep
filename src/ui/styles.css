@@ -100,3 +100,24 @@ td, th { padding: 9px 4px; border-bottom: 1px solid var(--border); }
 .excel-exercise details { margin: 12px 0; }
 .excel-exercise summary, .excel-roadmap summary { cursor: pointer; font-weight: 650; }
 .excel-exercise .course-actions { margin: 16px 0 12px; }
+
+.sheet-demo > summary { color: var(--accent); }
+.sheet-walkthrough { margin: 14px 0; }
+.sheet-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.sheet-controls button:disabled { opacity: .55; cursor: default; }
+.sheet-controls output { font-size: 14px; font-weight: 700; }
+.sheet-instruction { margin-top: 12px; font-weight: 650; }
+.sheet-formula { margin-top: 12px; padding: 8px 10px; background: #f7f6fd; border: 1px solid var(--border); border-radius: 8px 8px 0 0; font: 13px ui-monospace, monospace; overflow-wrap: anywhere; }
+.sheet-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 8px 8px; }
+.sheet-scroll table { width: max-content; min-width: 100%; font-size: 13px; }
+.sheet-scroll th, .sheet-scroll td { padding: 6px 8px; border: 1px solid var(--border); }
+.sheet-scroll th { background: #f6f7fb; color: var(--muted); }
+.sheet-scroll td.sheet-focus { background: #ede8ff; box-shadow: inset 0 -2px var(--accent); }
+.sheet-scroll td.sheet-alert { background: #ffe4df; color: #812f24; }
+.sheet-scroll button { border: 0; background: transparent; padding: 2px; color: inherit; white-space: pre; }
+.sheet-chart { margin-top: 12px; padding: 12px; background: #f7f6fd; border: 1px solid var(--border); border-radius: 8px; }
+.sheet-bar { display: grid; grid-template-columns: 58px minmax(70px, 260px) 28px; gap: 8px; align-items: center; margin-top: 6px; }
+.sheet-bar meter { width: 100%; }
+
+.sheet-what-if { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px; border: 1px solid var(--border); font-size: 13px; }
+.sheet-what-if input { accent-color: var(--accent); }

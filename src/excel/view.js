@@ -1,4 +1,5 @@
 import { connectWorkbookDownloads } from './downloads.js';
+import { mountWalkthrough } from './walkthrough.js';
 import { excelLessons } from './lessons.js';
 
 const progressKey = 'keystep.excel.v1';
@@ -16,7 +17,7 @@ export function showExcel(app) {
   const completed = getCompleted();
   app.innerHTML = `
     <header class="page-header"><p class="eyebrow">SPREADSHEET SKILLS</p><h1>Excel</h1>
-      <p>Practice in Excel with a starter workbook, then compare your work with the solution.</p>
+      <p>Walk through a task on the example sheet, try it in Excel, then check your result.</p>
     </header>
     <section class="panel summary" aria-label="Excel progress">
       <h2>Course progress</h2><p id="excel-progress" role="status"></p>
@@ -43,7 +44,8 @@ export function showExcel(app) {
     const exercise = document.createElement('article');
     exercise.className = 'panel excel-exercise';
     exercise.innerHTML = `
-      <p class="eyebrow"></p><h2></h2><p class="detail"></p><ol></ol>
+      <p class="eyebrow"></p><h2></h2><p class="detail"></p>
+      <details class="sheet-demo"><summary>Open guided walkthrough</summary><div class="sheet-walkthrough"></div></details>
       <details><summary>Check your work</summary><p></p></details>
       <div class="course-actions">
         <a class="secondary" download>Starter workbook</a>
@@ -54,11 +56,10 @@ export function showExcel(app) {
     exercise.querySelector('h2').textContent = lesson.title;
     exercise.querySelector('.detail').textContent = lesson.skill;
     exercise.querySelector('details p').textContent = lesson.check;
-    for (const step of lesson.steps) {
-      const item = document.createElement('li');
-      item.textContent = step;
-      exercise.querySelector('ol').append(item);
-    }
+    const demo = exercise.querySelector('.sheet-demo');
+    demo.addEventListener('toggle', () => {
+      if (demo.open) mountWalkthrough(demo.querySelector('.sheet-walkthrough'), lesson);
+    }, { once: true });
     const [starter, solution] = exercise.querySelectorAll('a');
     connectWorkbookDownloads(lesson, starter, solution);
     const checkbox = exercise.querySelector('input');
