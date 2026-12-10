@@ -13,7 +13,8 @@ export function practiceScript(exercise, solution = false) {
   const body = solution ? exercise.body : 'raise NotImplementedError("Complete this function first.")';
   const checks = exercise.cases.map(testCase => {
     const { expression, expected } = exerciseExample(exercise, testCase);
-    return 'assert ' + expression + ' == ' + expected;
+    return 'actual = ' + expression + '\nexpected = ' + expected
+      + '\nassert actual == expected, f"Expected {expected!r}, got {actual!r}"';
   }).join('\n');
   const testBody = exercise.setup
     ? 'from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory() as directory:\n'

@@ -121,3 +121,6 @@ td, th { padding: 9px 4px; border-bottom: 1px solid var(--border); }
 
 .sheet-what-if { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px; border: 1px solid var(--border); font-size: 13px; }
 .sheet-what-if input { accent-color: var(--accent); }
+
+.python-walkthrough { margin: 12px 0 18px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #f7f6fd; }
+#python-modules pre { overflow-x: auto; padding: 10px; background: #f6f7fb; border-radius: 8px; }

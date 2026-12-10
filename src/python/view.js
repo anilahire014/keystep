@@ -17,12 +17,49 @@ function downloadScript(link, exercise, solution) {
   link.download = exercise.id + (solution ? '_solution' : '') + '.py';
 }
 
+function addWalkthrough(section, module) {
+  const example = document.createElement('div');
+  example.className = 'python-walkthrough';
+  example.innerHTML = `
+    <p><strong>Predict</strong></p><p data-question></p>
+    <details><summary>Reveal the result</summary><p data-answer></p></details>
+    <div class="sheet-controls" role="group" aria-label="Example trace">
+      <button type="button" class="secondary" data-back>Previous step</button>
+      <output></output>
+      <button type="button" class="secondary" data-next>Next step</button>
+    </div>
+    <p data-trace></p>`;
+  example.querySelector('[data-question]').textContent = module.predict;
+  example.querySelector('[data-answer]').textContent = module.answer;
+  const back = example.querySelector('[data-back]');
+  const next = example.querySelector('[data-next]');
+  const trace = example.querySelector('[data-trace]');
+  const counter = example.querySelector('output');
+  let index = 0;
+  function updateTrace() {
+    trace.textContent = module.trace[index];
+    counter.textContent = 'Step ' + (index + 1) + ' of ' + module.trace.length;
+    back.disabled = index === 0;
+    next.disabled = index === module.trace.length - 1;
+  }
+  back.onclick = () => { index--; updateTrace(); };
+  next.onclick = () => { index++; updateTrace(); };
+  updateTrace();
+  if (module.pitfall) {
+    const note = document.createElement('p');
+    note.className = 'detail';
+    note.textContent = module.pitfall;
+    example.append(note);
+  }
+  section.querySelector('pre').after(example);
+}
+
 export function showPython(app) {
   const completed = loadCompleted();
   const exercises = pythonModules.flatMap(module => module.exercises);
   app.innerHTML = `
     <header class="page-header"><p class="eyebrow">CORE PROGRAMMING</p><h1>Python</h1>
-      <p>Read a short tutorial, solve the exercises, and run the built-in checks with Python 3.</p>
+      <p>Predict what the code will do, step through the example, then solve a related task and run its checks.</p>
     </header>
     <section class="panel summary" aria-label="Python progress">
       <h2>Course progress</h2><p id="python-progress" role="status"></p>
@@ -44,7 +81,8 @@ export function showPython(app) {
     section.querySelector('.eyebrow').textContent = 'MODULE ' + (index + 1);
     section.querySelector('h2').textContent = module.title;
     section.querySelector('.detail').textContent = module.summary;
-    section.querySelector('code').textContent = module.example;
+    section.querySelector('code').textContent = module.example.replace(/  # [^\n]*/g, '');
+    addWalkthrough(section, module);
     const list = section.querySelector('.course-list');
 
     for (const exercise of module.exercises) {
@@ -52,8 +90,9 @@ export function showPython(app) {
       card.className = 'excel-exercise';
       card.innerHTML = `
         <summary></summary><p class="detail"></p><pre><code></code></pre>
-        <div class="course-actions"><a class="secondary" download>Starter .py</a>
-        <a class="secondary" download>Solution .py</a></div>
+        <div class="course-actions"><a class="secondary" download>Starter .py</a></div>
+        <details><summary>Compare after trying</summary><p>Run your attempt first. Then compare how the solution handles the examples and edge cases.</p>
+          <a class="secondary" download>Solution .py</a></details>
         <label><input type="checkbox"> Mark complete</label>
         <p class="detail" role="status" hidden></p>`;
       card.querySelector('summary').textContent = exercise.title;

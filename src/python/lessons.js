@@ -59,6 +59,62 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "predict": "What do 125 // 60 and 125 % 60 return?",
+    "answer": "2 and 5. The input still represents 125 minutes.",
+    "trace": [
+      "125 contains two complete groups of 60.",
+      "Two groups account for 120 minutes.",
+      "The remainder is 125 - 120 = 5."
+    ],
+    "pitfall": "Use / for ordinary division. It gives a fractional result."
+  },
+  {
+    "title": "Types and mutability",
+    "summary": "Assignment binds a name to an object. A slice copies the outer list. A shallow copy still shares nested objects.",
+    "example": "items = [10, 20]\nalias = items\ncopy = items[:]\nalias.append(30)\nprint(items, copy)",
+    "predict": "Which list includes 30?",
+    "answer": "items contains 30; copy still contains only 10 and 20.",
+    "trace": [
+      "alias and items refer to the same list.",
+      "Slicing creates a separate outer list.",
+      "append mutates the list referred to by alias."
+    ],
+    "exercises": [
+      {
+        "id": "slice_window",
+        "title": "Take a slice",
+        "task": "Return a list slice starting at start and ending before stop. Support negative positions.",
+        "parameters": "items, start, stop",
+        "body": "return items[start:stop]",
+        "cases": [
+          [
+            "[1, 2, 3, 4], 1, 3",
+            "[2, 3]"
+          ],
+          [
+            "[1, 2, 3], -2, 10",
+            "[2, 3]"
+          ]
+        ]
+      },
+      {
+        "id": "append_copy",
+        "title": "Return a changed copy",
+        "task": "Return a new outer list with value appended. Keep the supplied list intact.",
+        "parameters": "items, value",
+        "body": "result = items.copy()\nresult.append(value)\nreturn result",
+        "cases": [
+          [
+            "[1, 2], 4",
+            "[1, 2, 4]"
+          ],
+          [
+            "[], 3",
+            "[3]"
+          ]
+        ]
+      }
     ]
   },
   {
@@ -129,7 +185,15 @@ export const pythonModules = [
           ]
         ]
       }
-    ]
+    ],
+    "predict": "Does the loop reach 4? Which values print?",
+    "answer": "It stops before 4. Only 0 and 2 print.",
+    "trace": [
+      "range(4) supplies 0, 1, 2, 3.",
+      "The remainder when divided by 2 is zero for 0 and 2.",
+      "The print statement is inside the if block."
+    ],
+    "pitfall": "Watch indentation. Moving print left would print every number."
   },
   {
     "title": "Strings and collections",
@@ -187,7 +251,15 @@ export const pythonModules = [
           ]
         ]
       }
-    ]
+    ],
+    "predict": "What happens if you add INV101 a second time?",
+    "answer": "Membership stays True and the set still contains one item.",
+    "trace": [
+      "set() starts with no items.",
+      "add inserts the invoice identifier.",
+      "A set stores each distinct value once."
+    ],
+    "pitfall": "Use a list when repeats or input order matter."
   },
   {
     "title": "Functions and comprehensions",
@@ -246,6 +318,116 @@ export const pythonModules = [
           [
             "[]",
             "[]"
+          ]
+        ]
+      }
+    ],
+    "predict": "What happens to zero in the comprehension?",
+    "answer": "It is skipped. The resulting list is [2].",
+    "trace": [
+      "The function receives the original list.",
+      "The comparison number > 0 rejects both -1 and 0.",
+      "The comprehension builds and returns a new list."
+    ],
+    "pitfall": "Use >= only when zero belongs in the result."
+  },
+  {
+    "title": "Arguments, scope, and closures",
+    "summary": "Use defaults for omitted arguments. Use *args or **kwargs for flexible inputs. A closure retains access to variables from its surrounding function.",
+    "example": "def make_multiplier(factor):\n    def multiply(number):\n        return factor * number\n    return multiply\n\ndouble = make_multiplier(2)\nprint(double(7))",
+    "predict": "What value does double remember?",
+    "answer": "It remembers factor = 2, so double(7) returns 14.",
+    "trace": [
+      "Calling make_multiplier binds factor to 2.",
+      "Returning multiply keeps the referenced factor available.",
+      "Calling double supplies number = 7."
+    ],
+    "exercises": [
+      {
+        "id": "make_prefixer",
+        "title": "Capture a setting",
+        "task": "Return a function that puts prefix before the text it receives.",
+        "parameters": "prefix",
+        "body": "def add_prefix(text):\n    return prefix + text\nreturn add_prefix",
+        "cases": [
+          [
+            "'INV-'",
+            "'INV-101'",
+            "('101')"
+          ],
+          [
+            "''",
+            "'report'",
+            "('report')"
+          ]
+        ]
+      },
+      {
+        "id": "describe_settings",
+        "title": "Collect keyword arguments",
+        "task": "Accept arbitrary keyword arguments. Return name=value strings in alphabetical key order.",
+        "parameters": "**settings",
+        "body": "return [f'{key}={settings[key]}' for key in sorted(settings)]",
+        "cases": [
+          [
+            "theme='dark', budget=20",
+            "['budget=20', 'theme=dark']"
+          ],
+          [
+            "",
+            "[]"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Imports, modules, and environments",
+    "summary": "Imports bind names from reusable modules. A main guard separates running a file from importing it. Use python -m venv .venv to isolate project dependencies.",
+    "example": "from pathlib import Path\n\ndef main():\n    print(Path('sales.csv').suffix)\n\nif __name__ == '__main__':\n    main()",
+    "predict": "Will importing this file display .csv?",
+    "answer": "Importing defines main without executing it. Running the file directly displays .csv.",
+    "trace": [
+      "Import Path from the standard library.",
+      "Python defines main without running its body.",
+      "The guard calls main only when the file runs as the entry point."
+    ],
+    "exercises": [
+      {
+        "id": "file_extension",
+        "title": "Use a standard-library import",
+        "task": "Use pathlib to return the final extension in lowercase, including its leading dot.",
+        "parameters": "name",
+        "body": "from pathlib import Path\nreturn Path(name).suffix.lower()",
+        "cases": [
+          [
+            "'archive.TAR.GZ'",
+            "'.gz'"
+          ],
+          [
+            "'README'",
+            "''"
+          ]
+        ]
+      },
+      {
+        "id": "parse_json_setting",
+        "title": "Read configuration",
+        "task": "Parse JSON text representing an object and return the value for key or fallback if the key is missing.",
+        "parameters": "text, key, fallback=None",
+        "body": "import json\nreturn json.loads(text).get(key, fallback)",
+        "cases": [
+          [
+            "'{\"theme\":\"dark\"}', 'theme'",
+            "'dark'"
+          ],
+          [
+            "'{}', 'limit', 10",
+            "10"
+          ],
+          [
+            "'{\"limit\":null}', 'limit', 10",
+            "None"
           ]
         ]
       }
@@ -308,6 +490,66 @@ export const pythonModules = [
           ]
         ],
         "setup": "sample_csv = temp / 'orders.csv'\nsample_csv.write_text('order,amount\\nA,12\\nB,6\\n', encoding='utf-8')\nempty_csv = temp / 'empty.csv'\nempty_csv.write_text('order,amount\\n', encoding='utf-8')"
+      }
+    ],
+    "predict": "What value is stored if you replace '42' with 'four'?",
+    "answer": "The except branch assigns 0.",
+    "trace": [
+      "For '42', int returns the number 42.",
+      "For 'four', int raises ValueError before the assignment.",
+      "The matching except branch runs and assigns the fallback."
+    ],
+    "pitfall": "Keep the try block small so an unrelated failure is easier to locate."
+  },
+  {
+    "title": "Exceptions and context managers",
+    "summary": "A context manager guarantees cleanup when leaving a with block. Catch specific exceptions when you know what recovery should do.",
+    "example": "from contextlib import contextmanager\n\n@contextmanager\ndef tracked(events):\n    events.append('enter')\n    try:\n        yield\n    finally:\n        events.append('exit')\n\nevents = []\nwith tracked(events):\n    events.append('work')\nprint(events)",
+    "predict": "Which order do the three events appear in?",
+    "answer": "enter, work, exit. The finally block also runs if work raises.",
+    "trace": [
+      "Entering the block advances the generator to yield.",
+      "The body appends work.",
+      "Leaving the block resumes the generator and runs finally."
+    ],
+    "exercises": [
+      {
+        "id": "parse_cents",
+        "title": "Validate currency input",
+        "task": "Convert a decimal string to integer cents. Return None for invalid input, infinity, or fractional cents.",
+        "parameters": "text",
+        "body": "from decimal import Decimal, InvalidOperation\ntry:\n    cents = Decimal(text) * 100\n    if cents.is_finite() and cents == cents.to_integral_value():\n        return int(cents)\nexcept InvalidOperation:\n    pass\nreturn None",
+        "cases": [
+          [
+            "'9.99'",
+            "999"
+          ],
+          [
+            "'x'",
+            "None"
+          ],
+          [
+            "'0.001'",
+            "None"
+          ],
+          [
+            "'NaN'",
+            "None"
+          ]
+        ]
+      },
+      {
+        "id": "capture_context",
+        "title": "Build a context manager",
+        "task": "Return the events recorded when a context manager wraps a block of work: enter, work, and exit.",
+        "parameters": "",
+        "body": "from contextlib import contextmanager\n\nevents = []\n\n@contextmanager\ndef tracked():\n    events.append('enter')\n    try:\n        yield\n    finally:\n        events.append('exit')\n\nwith tracked():\n    events.append('work')\nreturn events",
+        "cases": [
+          [
+            "",
+            "['enter', 'work', 'exit']"
+          ]
+        ]
       }
     ]
   },
@@ -388,6 +630,163 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "predict": "What does list(running_totals([2, 4, -1])) produce?",
+    "answer": "[2, 6, 5]. Each yield pauses with the current total.",
+    "trace": [
+      "Start with total = 0.",
+      "Add 2 and yield 2. Resume at the next iteration and add 4.",
+      "Add -1 to the retained total of 6 and yield 5."
+    ],
+    "pitfall": "A generator is consumed as you iterate. Make a new generator to repeat the same run."
+  },
+  {
+    "title": "Inheritance, composition, and dataclasses",
+    "summary": "Inheritance specializes a base class. Composition gives a class another object to use. Dataclasses generate common methods for data-focused classes.",
+    "example": "from dataclasses import dataclass\n\n@dataclass\nclass Order:\n    sku: str\n    units: int\n\nprint(Order('A1', 3).units)",
+    "predict": "Where does Order get its initializer?",
+    "answer": "The dataclass decorator generates an initializer using sku and units.",
+    "trace": [
+      "Annotations declare two dataclass fields.",
+      "The decorator generates an initializer from them.",
+      "Reading units returns the value stored on that instance."
+    ],
+    "exercises": [
+      {
+        "id": "build_product",
+        "title": "Model inventory with a dataclass",
+        "task": "Create a dataclass with sku and units fields. Return an instance built from the arguments.",
+        "parameters": "sku, units",
+        "body": "from dataclasses import dataclass\n\n@dataclass\nclass Product:\n    sku: str\n    units: int\n\nreturn Product(sku, units)",
+        "cases": [
+          [
+            "'A1', 3",
+            "'A1'",
+            ".sku"
+          ],
+          [
+            "'B2', 0",
+            "0",
+            ".units"
+          ]
+        ]
+      },
+      {
+        "id": "make_delivery",
+        "title": "Extend a base class",
+        "task": "Define a base Delivery with cost() returning 5. Define an ExpressDelivery subclass that uses super() to add 7 to the base cost. Return an express instance.",
+        "parameters": "",
+        "body": "class Delivery:\n    def cost(self):\n        return 5\n\nclass ExpressDelivery(Delivery):\n    def cost(self):\n        return super().cost() + 7\n\nreturn ExpressDelivery()",
+        "cases": [
+          [
+            "",
+            "12",
+            ".cost()"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Decorators and callbacks",
+    "summary": "A decorator replaces a function with a callable wrapper. Forward arguments and results, and use functools.wraps to preserve metadata.",
+    "example": "from functools import wraps\n\ndef announce(function):\n    @wraps(function)\n    def wrapper(*args, **kwargs):\n        print('Calling', function.__name__)\n        return function(*args, **kwargs)\n    return wrapper",
+    "predict": "When does Calling get printed?",
+    "answer": "Each time the returned wrapper runs.",
+    "trace": [
+      "announce receives the original function.",
+      "announce returns wrapper without calling it.",
+      "Later, wrapper prints the name and forwards the arguments."
+    ],
+    "exercises": [
+      {
+        "id": "make_uppercase",
+        "title": "Wrap a string result",
+        "task": "Return a wrapper that forwards all arguments and uppercases the wrapped function's string result.",
+        "parameters": "function",
+        "body": "from functools import wraps\n\n@wraps(function)\ndef wrapper(*args, **kwargs):\n    return function(*args, **kwargs).upper()\n\nreturn wrapper",
+        "cases": [
+          [
+            "lambda name: 'Hi ' + name",
+            "'HI ANA'",
+            "('Ana')"
+          ],
+          [
+            "str",
+            "'12'",
+            "(12)"
+          ]
+        ]
+      },
+      {
+        "id": "select_records",
+        "title": "Filter using a callback",
+        "task": "Return rows for which predicate returns true. Preserve input order.",
+        "parameters": "rows, predicate",
+        "body": "return [row for row in rows if predicate(row)]",
+        "cases": [
+          [
+            "[0, 1, 4, 2], lambda value: value >= 2",
+            "[4, 2]"
+          ],
+          [
+            "[], bool",
+            "[]"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Regular expressions and type hints",
+    "summary": "Use re.fullmatch when the whole value must follow a pattern. Annotations document an interface. Runtime validation still uses ordinary code.",
+    "example": "import re\n\ndef valid_order(code: str) -> bool:\n    return re.fullmatch(r'ORD-[0-9]{4}', code) is not None\n\nprint(valid_order('ORD-0420'))",
+    "predict": "What would valid_order('xORD-0420') return?",
+    "answer": "False, because fullmatch requires the pattern to cover the entire string.",
+    "trace": [
+      "The function expects a string according to its hint.",
+      "The pattern requires the literal prefix and four digits.",
+      "fullmatch returns no match if there are extra characters."
+    ],
+    "exercises": [
+      {
+        "id": "validate_order_id",
+        "title": "Validate an identifier",
+        "task": "Return true only for ORD- followed by exactly four ASCII digits.",
+        "parameters": "code: str",
+        "body": "import re\nreturn re.fullmatch(r'ORD-[0-9]{4}', code) is not None",
+        "cases": [
+          [
+            "'ORD-0420'",
+            "True"
+          ],
+          [
+            "'xORD-1234'",
+            "False"
+          ],
+          [
+            "'ORD-12345'",
+            "False"
+          ]
+        ]
+      },
+      {
+        "id": "find_ticket_ids",
+        "title": "Find ticket IDs in text",
+        "task": "Return standalone, case-sensitive IDs of the form T- followed by three ASCII digits. Preserve order and duplicates.",
+        "parameters": "text: str",
+        "body": "import re\nreturn re.findall(r'\\bT-[0-9]{3}\\b', text)",
+        "cases": [
+          [
+            "'T-001 then T-205 and T-001'",
+            "['T-001', 'T-205', 'T-001']"
+          ],
+          [
+            "'XT-001 T-1234 t-111'",
+            "[]"
+          ]
+        ]
+      }
     ]
   },
   {
@@ -455,6 +854,62 @@ export const pythonModules = [
         ],
         "setup": "config = temp / 'config.json'\nconfig.write_text('{\"theme\": \"dark\", \"limit\": null}', encoding='utf-8')"
       }
+    ],
+    "predict": "What date is one day after February 28 in 2024?",
+    "answer": "February 29. The date module handles leap years.",
+    "trace": [
+      "date constructs February 28, 2024.",
+      "timedelta describes a one-day interval.",
+      "Adding the interval produces the next calendar date."
+    ],
+    "pitfall": "Use date arithmetic for calendars instead of incrementing the day number yourself."
+  },
+  {
+    "title": "Debugging, testing, and command-line interfaces",
+    "summary": "Read the final traceback line, then find the failing call. Test boundary cases and keep command-line parsing separate from business logic.",
+    "example": "import argparse\n\nparser = argparse.ArgumentParser()\nparser.add_argument('--limit', type=int, default=10)\nprint(parser.parse_args(['--limit', '5']).limit)",
+    "predict": "Is the parsed limit a string or an integer?",
+    "answer": "It is the integer 5 because argparse applies type=int.",
+    "trace": [
+      "Command-line tokens arrive as strings.",
+      "The option supplies the token '5'.",
+      "The parser converts it before returning the settings."
+    ],
+    "exercises": [
+      {
+        "id": "parse_report_args",
+        "title": "Parse command-line options",
+        "task": "Parse --limit as an integer with default 10 and --verbose as a boolean flag. Return both as a tuple.",
+        "parameters": "arguments",
+        "body": "import argparse\nparser = argparse.ArgumentParser()\nparser.add_argument('--limit', type=int, default=10)\nparser.add_argument('--verbose', action='store_true')\nsettings = parser.parse_args(arguments)\nreturn settings.limit, settings.verbose",
+        "cases": [
+          [
+            "[]",
+            "(10, False)"
+          ],
+          [
+            "['--limit', '5', '--verbose']",
+            "(5, True)"
+          ]
+        ]
+      },
+      {
+        "id": "find_failing_examples",
+        "title": "Write a tiny test runner",
+        "task": "Each case is an input and expected output pair. Return the zero-based indices where function(input) differs from expected.",
+        "parameters": "function, cases",
+        "body": "return [index for index, (value, expected) in enumerate(cases) if function(value) != expected]",
+        "cases": [
+          [
+            "abs, [(-2, 2), (-3, -3), (0, 0)]",
+            "[1]"
+          ],
+          [
+            "str, [(1, '1')]",
+            "[]"
+          ]
+        ]
+      }
     ]
   },
   {
@@ -517,6 +972,14 @@ export const pythonModules = [
           ]
         ]
       }
-    ]
+    ],
+    "predict": "Which rows contribute to the North total?",
+    "answer": "The 10 and 4 rows contribute, giving 14.",
+    "trace": [
+      "Unpack each tuple into region and amount.",
+      "Keep only the rows where region equals North.",
+      "Sum the matching amounts."
+    ],
+    "pitfall": "Unexpected spaces or capitalization can split a group. Decide when to normalize input."
   }
 ];
