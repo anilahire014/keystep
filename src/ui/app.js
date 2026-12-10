@@ -20,16 +20,23 @@ let stopSession = () => {};
 
 function showRoute() {
   stopSession();
-  const route = ['course', 'progress', 'excel', 'python'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'practice';
-  for (const link of document.querySelectorAll('nav a')) {
+  const [section, lessonId] = location.hash.slice(1).split('/');
+  const route = ['course', 'progress', 'excel', 'python'].includes(section) ? section : 'practice';
+  for (const link of document.querySelectorAll('.sidebar nav a')) {
     if (link.hash === '#' + route) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   if (route === 'course') showCourse();
   else if (route === 'progress') showProgress();
-  else if (route === 'excel') showExcel(app);
-  else if (route === 'python') showPython(app);
+  else if (route === 'excel') showExcel(app, lessonId);
+  else if (route === 'python') showPython(app, lessonId);
   else showPractice();
+  if (lessonId && (route === 'excel' || route === 'python')) {
+    const heading = app.querySelector('[data-lesson-content] h2');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
 }
 
 function openPractice(nextMode, lesson = selectedLesson) {
