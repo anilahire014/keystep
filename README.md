@@ -34,4 +34,4 @@ Corrected typos retain their first-attempt penalty. WPM uses the number of corre
 
 ## Excel course
 
-Choose Excel in the sidebar. Each beginner exercise has a starter workbook and worked solution. Mark completion after comparing your results. Excel progress is saved separately in your browser. Intermediate and advanced topics are listed as a roadmap.
+Choose Excel in the sidebar for 20 exercises across beginner foundations, office workflows, formulas and reporting, advanced analysis, and timed job practice. The original four exercises include XLSX workbooks. The remaining exercises include starter and solution CSV files. Open CSVs in Excel and save a copy as XLSX to retain tables, formatting, PivotTables, or charts. Compare your results with the check in each exercise. Excel progress is saved separately in your browser.

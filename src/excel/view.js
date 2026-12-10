@@ -1,3 +1,4 @@
+import { connectWorkbookDownloads } from './downloads.js';
 import { excelLessons } from './lessons.js';
 
 const progressKey = 'keystep.excel.v1';
@@ -18,23 +19,27 @@ export function showExcel(app) {
       <p>Practice in Excel with a starter workbook, then compare your work with the solution.</p>
     </header>
     <section class="panel summary" aria-label="Excel progress">
-      <h2>Beginner foundations</h2><p id="excel-progress" role="status"></p>
+      <h2>Course progress</h2><p id="excel-progress" role="status"></p>
     </section>
-    <div class="course-list excel-lessons"></div>
-    <details class="panel excel-roadmap">
-      <summary>What comes after the beginner lessons</summary>
-      <ol><li>Office workflows with tables, sorting, and filters</li>
-      <li>Reporting with IF, SUMIFS, and lookups</li>
-      <li>Analysis with PivotTables, charts, and dashboards</li>
-      <li>Job practice with timed spreadsheet exercises</li></ol>
-    </details>`;
+    <p class="detail">For CSV exercises, open the download in Excel and save a copy as .xlsx before adding tables, formatting, or charts.</p>
+    <div class="excel-lessons"></div>`;
   const progress = app.querySelector('#excel-progress');
   const updateCount = () => {
     const count = excelLessons.filter(lesson => completed.has(lesson.id)).length;
     progress.textContent = count + ' of ' + excelLessons.length + ' exercises completed';
   };
   updateCount();
-  excelLessons.forEach((lesson, index) => {
+  const stages = new Map();
+  for (const lesson of excelLessons) {
+    if (!stages.has(lesson.stage)) {
+      const section = document.createElement('section');
+      section.className = 'course-list excel-lessons';
+      const heading = document.createElement('h2');
+      heading.textContent = lesson.stage;
+      section.append(heading);
+      app.querySelector('.excel-lessons').append(section);
+      stages.set(lesson.stage, section);
+    }
     const exercise = document.createElement('article');
     exercise.className = 'panel excel-exercise';
     exercise.innerHTML = `
@@ -45,7 +50,7 @@ export function showExcel(app) {
         <a class="secondary" download>Worked solution</a>
       </div>
       <label><input type="checkbox"> Mark complete</label><p class="excel-storage-note" role="status" hidden></p>`;
-    exercise.querySelector('.eyebrow').textContent = index === 3 ? 'INDEPENDENT CHALLENGE' : 'LESSON ' + (index + 1);
+    exercise.querySelector('.eyebrow').textContent = lesson.stage === 'Job practice' ? 'TIMED PRACTICE' : 'EXERCISE ' + stages.get(lesson.stage).childElementCount;
     exercise.querySelector('h2').textContent = lesson.title;
     exercise.querySelector('.detail').textContent = lesson.skill;
     exercise.querySelector('details p').textContent = lesson.check;
@@ -55,8 +60,7 @@ export function showExcel(app) {
       exercise.querySelector('ol').append(item);
     }
     const [starter, solution] = exercise.querySelectorAll('a');
-    starter.href = './workbooks/' + lesson.id + '-starter.xlsx';
-    solution.href = './workbooks/' + lesson.id + '-solution.xlsx';
+    connectWorkbookDownloads(lesson, starter, solution);
     const checkbox = exercise.querySelector('input');
     const note = exercise.querySelector('.excel-storage-note');
     checkbox.checked = completed.has(lesson.id);
@@ -72,6 +76,6 @@ export function showExcel(app) {
       }
       updateCount();
     };
-    app.querySelector('.excel-lessons').append(exercise);
-  });
+    stages.get(lesson.stage).append(exercise);
+  }
 }
