@@ -1,3 +1,4 @@
+import { showPython } from '../python/view.js';
 import { showExcel } from '../excel/view.js';
 import { benchmarkText, lessons, lessonText, placementText, reviewText, transferText } from '../data/content.js';
 import { loadProgress, saveProgress } from '../data/storage.js';
@@ -19,7 +20,7 @@ let stopSession = () => {};
 
 function showRoute() {
   stopSession();
-  const route = ['course', 'progress', 'excel'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'practice';
+  const route = ['course', 'progress', 'excel', 'python'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'practice';
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === '#' + route) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -27,6 +28,7 @@ function showRoute() {
   if (route === 'course') showCourse();
   else if (route === 'progress') showProgress();
   else if (route === 'excel') showExcel(app);
+  else if (route === 'python') showPython(app);
   else showPractice();
 }
 

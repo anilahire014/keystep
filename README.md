@@ -35,3 +35,7 @@ Corrected typos retain their first-attempt penalty. WPM uses the number of corre
 ## Excel course
 
 Choose Excel in the sidebar for 20 exercises across beginner foundations, office workflows, formulas and reporting, advanced analysis, and timed job practice. The original four exercises include XLSX workbooks. The remaining exercises include starter and solution CSV files. Open CSVs in Excel and save a copy as XLSX to retain tables, formatting, PivotTables, or charts. Compare your results with the check in each exercise. Excel progress is saved separately in your browser.
+
+## Python course
+
+Choose Python in the sidebar for eight core modules and 24 exercises. Download and edit a starter `.py` file, then run it from a terminal with `py -3 filename.py` on Windows or `python3 filename.py` on macOS or Linux. Each script includes checks. Download the solution when you want to compare approaches. Python exercises use only the standard library, and completion is saved separately in the browser.
