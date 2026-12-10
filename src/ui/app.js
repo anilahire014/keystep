@@ -10,6 +10,7 @@ let progress = loadProgress();
 let mode = 'lesson';
 let selectedLesson = Math.max(0, lessons.findIndex((_, index) => mastery(progress, index) < 2));
 if (lessons.every((_, index) => mastery(progress, index) >= 2)) selectedLesson = lessons.length - 1;
+let selectedSet = null;
 let duration = 60;
 let speedGoal = null;
 const speedGoals = [30, 40];
@@ -31,6 +32,7 @@ function showRoute() {
 
 function openPractice(nextMode, lesson = selectedLesson) {
   mode = nextMode;
+  if (lesson !== selectedLesson) selectedSet = null;
   selectedLesson = lesson;
   if (location.hash && location.hash !== '#practice') location.hash = '#practice';
   else showRoute();
@@ -40,11 +42,16 @@ function showPractice() {
   const lesson = lessons[selectedLesson];
   const weak = weakKeys(progress);
   const target = weak[0]?.[0];
-  const completed = progress.sessions.filter(entry => entry.mode === 'lesson' && entry.lesson === selectedLesson).length;
+  const completedSets = new Set(progress.sessions
+    .filter(entry => entry.mode === 'lesson' && entry.lesson === selectedLesson)
+    .map(entry => entry.practiceSet));
+  const firstUnfinished = lesson.text.findIndex((_, index) => !completedSets.has(index));
+  const setIndex = selectedSet ?? Math.max(0, firstUnfinished);
+  if (mode === 'lesson') selectedSet = setIndex;
   const offset = progress.sessions.filter(entry => entry.mode === mode).length;
   const goal = mode === 'test' ? speedGoal : null;
   const testDuration = goal === null ? duration : 60;
-  const prompt = mode === 'lesson' ? lessonText(selectedLesson, completed)
+  const prompt = mode === 'lesson' ? lessonText(selectedLesson, setIndex)
     : mode === 'review' ? reviewText(target ?? 'a', offset)
     : mode === 'placement' ? placementText
     : mode === 'transfer' ? transferText(transferTarget, offset) : benchmarkText(offset, testDuration);
@@ -72,6 +79,7 @@ function showPractice() {
       <div class="panel-head"><div><p class="eyebrow session-label"></p><h2 id="session-title"></h2>
       <p id="session-detail"></p></div>
       ${mode === 'test' && goal === null ? '<label class="duration">Duration <select><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label>' : ['lesson', 'review'].includes(mode) ? '<label class="hints"><input type="checkbox" checked> Key hints</label>' : ''}</div>
+      ${mode === 'lesson' ? '<p><label class="duration">Practice set <select id="practice-set"></select></label></p>' : ''}
       <div class="metrics">
         <div><span id="speed">–</span><small>WPM</small></div>
         <div><span id="accuracy">–</span><small>Accuracy</small></div>
@@ -114,7 +122,20 @@ function showPractice() {
   const keyboard = find('#keyboard');
   const highlight = keyboard ? makeKeyboard(keyboard) : () => {};
   const hints = find('.hints input');
-  const durationMenu = find('.duration select');
+  const setMenu = find('#practice-set');
+  if (setMenu) {
+    lesson.text.forEach((_, index) => {
+      const status = completedSets.has(index) ? ' · Completed' : '';
+      setMenu.add(new Option('Set ' + (index + 1) + ' of ' + lesson.text.length + status, index));
+    });
+    setMenu.value = setIndex;
+    setMenu.onchange = () => {
+      selectedSet = Number(setMenu.value);
+      showRoute();
+      app.querySelector('#typing-input').focus();
+    };
+  }
+  const durationMenu = find('.panel-head .duration select');
   if (durationMenu) {
     durationMenu.value = duration;
     durationMenu.onchange = () => { duration = Number(durationMenu.value); showRoute(); };
@@ -173,7 +194,8 @@ function showPractice() {
     const wpm = goal === null ? roundedWpm : Number(exactWpm.toFixed(1));
     const goalResult = goal === null ? {} : { goal, passed: exactWpm >= goal };
     progress = recordSession(progress, {
-      mode, lesson: selectedLesson, duration: session.duration, wpm, accuracy, correct, attempts, ...goalResult, date: new Date().toISOString()
+      mode, lesson: selectedLesson, duration: session.duration, wpm, accuracy, correct, attempts, ...goalResult,
+      ...(mode === 'lesson' ? { practiceSet: setIndex } : {}), date: new Date().toISOString()
     }, session.firstAttempts);
     const saved = saveProgress(progress);
     const focusKey = mode === 'transfer' ? transferTarget : mode === 'review' ? target : null;
@@ -205,6 +227,13 @@ function showPractice() {
     if (recommended !== null) addAction('Start suggested lesson', () => openPractice('lesson', recommended));
     if (mode === 'review' && target && transferText(target, 0)) {
       addAction('Try a fresh sentence', () => { transferTarget = target; openPractice('transfer'); });
+    }
+    if (mode === 'lesson' && setIndex + 1 < lesson.text.length) {
+      addAction('Next practice set', () => {
+        selectedSet = setIndex + 1;
+        showRoute();
+        app.querySelector('#typing-input').focus();
+      });
     }
     if (mode === 'lesson' && mastery(progress, selectedLesson) >= 2 && selectedLesson < lessons.length - 1) {
       addAction('Next lesson', () => openPractice('lesson', selectedLesson + 1));
@@ -265,7 +294,7 @@ function showCourse() {
     card.querySelector('.step').textContent = String(index + 1).padStart(2, '0');
     card.querySelector('.eyebrow').textContent = lesson.keys;
     card.querySelector('h2').textContent = lesson.title;
-    card.querySelector('.detail').textContent = lesson.detail + ' · ' + Math.min(2, successes) + '/2 accuracy passes';
+    card.querySelector('.detail').textContent = lesson.detail + ' · ' + lesson.text.length + ' practice sets · ' + Math.min(2, successes) + '/2 accuracy passes';
     const button = card.querySelector('button');
     button.textContent = successes >= 2 ? 'Practice again' : 'Start lesson';
     button.setAttribute('aria-label', button.textContent + ': ' + lesson.title);
