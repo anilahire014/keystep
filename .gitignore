@@ -1,0 +1,14 @@
+node_modules/
+coverage/
+*.log
+
+__pycache__/
+.venv/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+~$*.xlsx
