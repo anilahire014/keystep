@@ -1,3 +1,4 @@
+import { mountCodeAnimation } from './animation.js';
 import { createLessonIndex, selectLesson } from '../ui/lesson-index.js';
 import { pythonModules } from './lessons.js';
 import { exerciseExample, practiceScript } from './scripts.js';
@@ -24,54 +25,34 @@ function addWalkthrough(section, module) {
   example.innerHTML = `
     <p><strong>Predict</strong></p><p data-question></p>
     <details><summary>Reveal the result</summary><p data-answer></p></details>
-    <div class="sheet-controls" role="group" aria-label="Example trace">
-      <button type="button" class="secondary" data-back>Previous step</button>
-      <output></output>
-      <button type="button" class="secondary" data-next>Next step</button>
-    </div>
-    <p data-trace></p>`;
+    <div data-animation></div>`;
   example.querySelector('[data-question]').textContent = module.predict;
   example.querySelector('[data-answer]').textContent = module.answer;
-  const back = example.querySelector('[data-back]');
-  const next = example.querySelector('[data-next]');
-  const trace = example.querySelector('[data-trace]');
-  const counter = example.querySelector('output');
-  let index = 0;
-  function updateTrace() {
-    trace.textContent = module.trace[index];
-    counter.textContent = 'Step ' + (index + 1) + ' of ' + module.trace.length;
-    back.disabled = index === 0;
-    next.disabled = index === module.trace.length - 1;
-  }
-  back.onclick = () => { index--; updateTrace(); };
-  next.onclick = () => { index++; updateTrace(); };
-  updateTrace();
+  mountCodeAnimation(example.querySelector('[data-animation]'), module);
   if (module.pitfall) {
     const note = document.createElement('p');
     note.className = 'detail';
     note.textContent = module.pitfall;
     example.append(note);
   }
-  section.querySelector('pre').after(example);
+  section.querySelector('.course-list').before(example);
 }
 
-const moduleGroups = ['Core basics', 'Functions and program structure', 'Objects and text processing', 'Testing and projects'];
-
 export function showPython(app, moduleId) {
-  const modules = pythonModules.map((module, index) => ({
+  const modules = pythonModules.map(module => ({
     ...module,
-    id: module.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-    group: moduleGroups[Math.floor(index / 4)]
+    id: module.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
   }));
   const module = selectLesson(modules, moduleId);
   const completed = loadCompleted();
   const exercises = pythonModules.flatMap(module => module.exercises);
   app.innerHTML = `
     <header class="page-header"><p class="eyebrow">CORE PROGRAMMING</p><h1>Python</h1>
-      <p>Predict what the code will do, step through the example, then solve a related task and run its checks.</p>
+      <p>Predict the result, animate the flow of the code, then apply the idea in a practice exercise.</p>
     </header>
     <section class="panel summary" aria-label="Python progress">
       <h2>Course progress</h2><p id="python-progress" role="status"></p>
+      <p class="detail">Topic reference: <a href="https://www.w3schools.com/python/default.asp">W3Schools Python tutorial</a>. Examples and exercises are written for Keystep.</p>
       <p>Download a starter, edit it, then run <code>py -3 filename.py</code> on Windows
       or <code>python3 filename.py</code> on macOS or Linux. Replace <code>filename.py</code> with the downloaded file name.</p>
     </section>
@@ -94,11 +75,10 @@ export function showPython(app, moduleId) {
   const position = modules.indexOf(module) + 1;
   const section = document.createElement('section');
   section.className = 'panel excel-exercise';
-  section.innerHTML = '<p class="eyebrow"></p><h2></h2><p class="detail"></p><pre><code></code></pre><div class="course-list"></div>';
+  section.innerHTML = '<p class="eyebrow"></p><h2></h2><p class="detail"></p><div class="course-list"></div>';
   section.querySelector('.eyebrow').textContent = 'MODULE ' + position + ' OF ' + modules.length;
   section.querySelector('h2').textContent = module.title;
   section.querySelector('.detail').textContent = module.summary;
-  section.querySelector('code').textContent = module.example.replace(/  # [^\n]*/g, '');
   addWalkthrough(section, module);
   const list = section.querySelector('.course-list');
 

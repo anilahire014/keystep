@@ -1,5 +1,71 @@
 export const pythonModules = [
   {
+    "title": "Getting started and Python syntax",
+    "summary": "Save a .py file and run it with Python 3. A colon starts a block and indentation identifies the statements belonging to it. # introduces a comment outside a string.",
+    "example": "# Report only when the file is ready.\nready = True\nif ready:\n    print('Export ready')\nprint('End of check')",
+    "predict": "Which line would still print if ready were False?",
+    "answer": "End of check prints in either case because it is outside the if block.",
+    "trace": [
+      "The comment provides context. Execution begins at the assignment.",
+      "The condition is True, so execution enters the indented block.",
+      "Execution leaves the block and prints the final message."
+    ],
+    "exercises": [
+      {
+        "id": "export_status",
+        "title": "Return an export status",
+        "task": "Return 'Ready' for a true ready flag, otherwise return 'Waiting'.",
+        "parameters": "ready",
+        "body": "if ready:\n    return 'Ready'\nreturn 'Waiting'",
+        "cases": [
+          [
+            "True",
+            "'Ready'"
+          ],
+          [
+            "False",
+            "'Waiting'"
+          ]
+        ]
+      },
+      {
+        "id": "status_note",
+        "title": "Build a short status note",
+        "task": "Return a string in the format '<name>: ready' or '<name>: waiting'.",
+        "parameters": "name, ready",
+        "body": "status = 'ready' if ready else 'waiting'\nreturn f'{name}: {status}'",
+        "cases": [
+          [
+            "'Export', True",
+            "'Export: ready'"
+          ],
+          [
+            "'Report', False",
+            "'Report: waiting'"
+          ]
+        ]
+      }
+    ],
+    "group": "Getting started",
+    "frames": [
+      [
+        2,
+        "Assign",
+        "ready = True"
+      ],
+      [
+        3,
+        "Branch",
+        "ready → True → enter block"
+      ],
+      [
+        5,
+        "Output",
+        "Export ready → End of check"
+      ]
+    ]
+  },
+  {
     "title": "Values and expressions",
     "summary": "Use integers for counts, strings for text, and booleans for conditions. The // operator gives a whole-number quotient and % gives the remainder.",
     "example": "minutes = 125\nprint(minutes // 60, minutes % 60)  # 2 5",
@@ -67,7 +133,165 @@ export const pythonModules = [
       "Two groups account for 120 minutes.",
       "The remainder is 125 - 120 = 5."
     ],
-    "pitfall": "Use / for ordinary division. It gives a fractional result."
+    "pitfall": "Use / for ordinary division. It gives a fractional result.",
+    "group": "Getting started",
+    "frames": [
+      [
+        1,
+        "Assign",
+        "minutes = 125"
+      ],
+      [
+        2,
+        "Calculate",
+        "125 // 60 → 2"
+      ],
+      [
+        2,
+        "Output",
+        "125 % 60 → 5 · prints 2 5"
+      ]
+    ]
+  },
+  {
+    "title": "Casting, booleans, and operators",
+    "summary": "Convert numeric text with int or float before doing arithmetic. Comparisons return booleans. Use parentheses to make compound decisions easier to read.",
+    "example": "raw = '12'\nunits = int(raw)\nneeds_review = units < 5 or units > 10\nprint(needs_review)",
+    "predict": "Why is the final result True?",
+    "answer": "12 is not below 5, but it is above 10, so the or expression is True.",
+    "trace": [
+      "raw initially refers to the string '12'.",
+      "int converts the text to the integer 12.",
+      "The second comparison makes the or expression True."
+    ],
+    "exercises": [
+      {
+        "id": "parse_quantity",
+        "title": "Convert quantity text",
+        "task": "Strip whitespace and convert quantity text to an integer. Let invalid integer text raise ValueError.",
+        "parameters": "text",
+        "body": "return int(text.strip())",
+        "cases": [
+          [
+            "' 12 '",
+            "12"
+          ],
+          [
+            "'0'",
+            "0"
+          ]
+        ]
+      },
+      {
+        "id": "eligible_for_free_shipping",
+        "title": "Combine conditions",
+        "task": "Return true if the total is at least 50 or the customer is a member, and the order is domestic.",
+        "parameters": "total, member, domestic",
+        "body": "return domestic and (total >= 50 or member)",
+        "cases": [
+          [
+            "60, False, True",
+            "True"
+          ],
+          [
+            "10, True, True",
+            "True"
+          ],
+          [
+            "100, True, False",
+            "False"
+          ]
+        ]
+      }
+    ],
+    "group": "Getting started",
+    "frames": [
+      [
+        1,
+        "Input",
+        "raw = '12' (str)"
+      ],
+      [
+        2,
+        "Convert",
+        "units = 12 (int)"
+      ],
+      [
+        3,
+        "Branch",
+        "False or True → True"
+      ]
+    ]
+  },
+  {
+    "title": "Strings, input, and formatting",
+    "summary": "input returns text. Strip and validate it before casting. Use slicing to take part of a string and f-strings to format numbers for display.",
+    "example": "raw = ' 42.5 '\namount = float(raw.strip())\nlabel = f'Total: ${amount:.2f}'\nprint(label)",
+    "predict": "Does formatting change amount itself?",
+    "answer": "No. amount stays 42.5, and label is a string with two decimal places.",
+    "trace": [
+      "strip removes the surrounding spaces.",
+      "float converts the cleaned string to a number.",
+      "The .2f format creates a display string with two decimal places."
+    ],
+    "exercises": [
+      {
+        "id": "format_total_label",
+        "title": "Format currency",
+        "task": "Return 'Total: $' followed by amount with two decimal places.",
+        "parameters": "amount",
+        "body": "return f'Total: ${amount:.2f}'",
+        "cases": [
+          [
+            "42.5",
+            "'Total: $42.50'"
+          ],
+          [
+            "0",
+            "'Total: $0.00'"
+          ]
+        ]
+      },
+      {
+        "id": "mask_account_code",
+        "title": "Mask all but the last four characters",
+        "task": "Trim the code. Replace all characters before the last four with asterisks. Leave shorter codes intact.",
+        "parameters": "code",
+        "body": "cleaned = code.strip()\nreturn '*' * max(0, len(cleaned) - 4) + cleaned[-4:]",
+        "cases": [
+          [
+            "'  12345678 '",
+            "'****5678'"
+          ],
+          [
+            "'ABC'",
+            "'ABC'"
+          ],
+          [
+            "''",
+            "''"
+          ]
+        ]
+      }
+    ],
+    "group": "Getting started",
+    "frames": [
+      [
+        1,
+        "Input",
+        "raw = ' 42.5 '"
+      ],
+      [
+        2,
+        "Convert",
+        "strip() → '42.5' → 42.5"
+      ],
+      [
+        3,
+        "Format",
+        "label = 'Total: $42.50'"
+      ]
+    ]
   },
   {
     "title": "Types and mutability",
@@ -115,6 +339,24 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "group": "Decisions and collections",
+    "frames": [
+      [
+        2,
+        "Bind",
+        "items and alias → [10, 20]"
+      ],
+      [
+        3,
+        "Copy",
+        "copy → separate [10, 20]"
+      ],
+      [
+        4,
+        "Mutate",
+        "items and alias → [10, 20, 30]; copy → [10, 20]"
+      ]
     ]
   },
   {
@@ -193,7 +435,95 @@ export const pythonModules = [
       "The remainder when divided by 2 is zero for 0 and 2.",
       "The print statement is inside the if block."
     ],
-    "pitfall": "Watch indentation. Moving print left would print every number."
+    "pitfall": "Watch indentation. Moving print left would print every number.",
+    "group": "Decisions and collections",
+    "frames": [
+      [
+        1,
+        "Loop",
+        "number: 0 → 1 → 2 → 3"
+      ],
+      [
+        2,
+        "Branch",
+        "0, 2 → True · 1, 3 → False"
+      ],
+      [
+        3,
+        "Output",
+        "0, then 2"
+      ]
+    ]
+  },
+  {
+    "title": "Match and loop control",
+    "summary": "match selects the first matching case. Use case _ for a default. In loops, continue skips the rest of an iteration and break exits the loop.",
+    "example": "status = 'paid'\nmatch status:\n    case 'paid':\n        label = 'Closed'\n    case 'new' | 'pending':\n        label = 'Open'\n    case _:\n        label = 'Review'\nprint(label)",
+    "predict": "Which other statuses would return Open?",
+    "answer": "Both new and pending match the second case. The default handles other values.",
+    "trace": [
+      "The subject is evaluated once: status is 'paid'.",
+      "The first case matches and sets label to 'Closed'.",
+      "The remaining cases are skipped."
+    ],
+    "exercises": [
+      {
+        "id": "match_order_status",
+        "title": "Map statuses with match",
+        "task": "Return Closed for paid, Open for new or pending, and Review for every other status. Use Python 3.10+ match.",
+        "parameters": "status",
+        "body": "match status:\n    case 'paid':\n        return 'Closed'\n    case 'new' | 'pending':\n        return 'Open'\n    case _:\n        return 'Review'",
+        "cases": [
+          [
+            "'paid'",
+            "'Closed'"
+          ],
+          [
+            "'pending'",
+            "'Open'"
+          ],
+          [
+            "'unknown'",
+            "'Review'"
+          ]
+        ]
+      },
+      {
+        "id": "collect_before_stop",
+        "title": "Practice break and continue",
+        "task": "Read the sequence left to right. Stop at the first negative number, skip zeros, and return the positive numbers seen so far.",
+        "parameters": "values",
+        "body": "result = []\nfor value in values:\n    if value < 0:\n        break\n    if value == 0:\n        continue\n    result.append(value)\nreturn result",
+        "cases": [
+          [
+            "[0, 3, 0, 2, -1, 5]",
+            "[3, 2]"
+          ],
+          [
+            "[-1, 2]",
+            "[]"
+          ]
+        ]
+      }
+    ],
+    "group": "Decisions and collections",
+    "frames": [
+      [
+        2,
+        "Branch",
+        "subject = 'paid'"
+      ],
+      [
+        3,
+        "Match",
+        "'paid' → first case"
+      ],
+      [
+        4,
+        "Assign",
+        "label = 'Closed'"
+      ]
+    ]
   },
   {
     "title": "Strings and collections",
@@ -259,7 +589,91 @@ export const pythonModules = [
       "add inserts the invoice identifier.",
       "A set stores each distinct value once."
     ],
-    "pitfall": "Use a list when repeats or input order matter."
+    "pitfall": "Use a list when repeats or input order matter.",
+    "group": "Decisions and collections",
+    "frames": [
+      [
+        1,
+        "Create",
+        "seen = empty set"
+      ],
+      [
+        2,
+        "Insert",
+        "seen = {'INV101'}"
+      ],
+      [
+        3,
+        "Output",
+        "'INV101' in seen → True"
+      ]
+    ]
+  },
+  {
+    "title": "Lists, tuples, sets, and dictionaries",
+    "summary": "Choose a list for ordered, editable items, a tuple for a fixed record, a set for membership, and a dictionary for values keyed by name.",
+    "example": "records = [('A01', 3), ('B02', 2), ('A01', 5)]\ntotals = {}\nfor sku, units in records:\n    totals[sku] = totals.get(sku, 0) + units\nprint(totals)",
+    "predict": "Does the last A01 row replace the first quantity or add to it?",
+    "answer": "It adds to it. The total for A01 becomes 8.",
+    "trace": [
+      "Each tuple is unpacked into sku and units.",
+      "The first A01 starts from a default of zero and stores 3.",
+      "The later A01 retrieves 3 and adds 5."
+    ],
+    "exercises": [
+      {
+        "id": "common_labels",
+        "title": "Find labels shared by both lists",
+        "task": "Return the common labels once each, sorted alphabetically.",
+        "parameters": "first, second",
+        "body": "return sorted(set(first) & set(second))",
+        "cases": [
+          [
+            "['b', 'a', 'b'], ['a', 'b', 'c']",
+            "['a', 'b']"
+          ],
+          [
+            "['a'], []",
+            "[]"
+          ]
+        ]
+      },
+      {
+        "id": "sum_sku_quantities",
+        "title": "Group quantities by SKU",
+        "task": "Each row is a pair of SKU and quantity. Return a dictionary with the total quantity per SKU.",
+        "parameters": "records",
+        "body": "totals = {}\nfor sku, units in records:\n    totals[sku] = totals.get(sku, 0) + units\nreturn totals",
+        "cases": [
+          [
+            "[('A', 3), ('B', 2), ('A', 5)]",
+            "{'A': 8, 'B': 2}"
+          ],
+          [
+            "[]",
+            "{}"
+          ]
+        ]
+      }
+    ],
+    "group": "Decisions and collections",
+    "frames": [
+      [
+        3,
+        "Unpack",
+        "sku = 'A01'; units = 3"
+      ],
+      [
+        4,
+        "Accumulate",
+        "totals['A01'] = 3"
+      ],
+      [
+        4,
+        "Accumulate",
+        "later A01: 3 + 5 → 8"
+      ]
+    ]
   },
   {
     "title": "Functions and comprehensions",
@@ -329,7 +743,25 @@ export const pythonModules = [
       "The comparison number > 0 rejects both -1 and 0.",
       "The comprehension builds and returns a new list."
     ],
-    "pitfall": "Use >= only when zero belongs in the result."
+    "pitfall": "Use >= only when zero belongs in the result.",
+    "group": "Functions and modules",
+    "frames": [
+      [
+        4,
+        "Call",
+        "numbers = [-1, 2, 0]"
+      ],
+      [
+        2,
+        "Filter",
+        "-1 → skip; 2 → keep; 0 → skip"
+      ],
+      [
+        4,
+        "Output",
+        "[2]"
+      ]
+    ]
   },
   {
     "title": "Arguments, scope, and closures",
@@ -379,6 +811,94 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "group": "Functions and modules",
+    "frames": [
+      [
+        6,
+        "Call",
+        "factor = 2"
+      ],
+      [
+        4,
+        "Return",
+        "double → multiply with factor = 2"
+      ],
+      [
+        3,
+        "Calculate",
+        "2 × 7 → 14"
+      ]
+    ]
+  },
+  {
+    "title": "Lambda, sorting keys, and math",
+    "summary": "A lambda is a one-expression function. Use it to tell sorted how to compare items. The math module provides operations such as ceil for rounding up.",
+    "example": "from math import ceil\nrows = [('B', 8), ('A', 8), ('C', 10)]\nordered = sorted(rows, key=lambda row: (-row[1], row[0]))\nboxes = ceil(17 / 5)\nprint(ordered, boxes)",
+    "predict": "Which row comes first, and how many boxes are needed?",
+    "answer": "C comes first because its score is 10. Four boxes are needed for 17 items at five items per box.",
+    "trace": [
+      "The key negates scores to sort higher scores first.",
+      "The second key breaks ties by name, placing A before B.",
+      "ceil rounds 3.4 up to the next whole box."
+    ],
+    "exercises": [
+      {
+        "id": "sort_inventory_by_value",
+        "title": "Sort inventory records",
+        "task": "Each row is SKU, stock, and unit price. Sort by descending stock × unit price, then ascending SKU.",
+        "parameters": "rows",
+        "body": "return sorted(rows, key=lambda row: (-row[1] * row[2], row[0]))",
+        "cases": [
+          [
+            "[('B', 2, 5), ('A', 1, 10), ('C', 3, 4)]",
+            "[('C', 3, 4), ('A', 1, 10), ('B', 2, 5)]"
+          ],
+          [
+            "[]",
+            "[]"
+          ]
+        ]
+      },
+      {
+        "id": "boxes_needed",
+        "title": "Round up to whole boxes",
+        "task": "Given a non-negative quantity and a positive box size, return how many full or partial boxes you need.",
+        "parameters": "quantity, box_size",
+        "body": "from math import ceil\nreturn ceil(quantity / box_size)",
+        "cases": [
+          [
+            "17, 5",
+            "4"
+          ],
+          [
+            "10, 5",
+            "2"
+          ],
+          [
+            "0, 5",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "group": "Functions and modules",
+    "frames": [
+      [
+        3,
+        "Sort",
+        "key for ('C', 10) → (-10, 'C')"
+      ],
+      [
+        3,
+        "Tie break",
+        "A and B both score 8; A comes first"
+      ],
+      [
+        4,
+        "Round up",
+        "17 / 5 → 3.4 → 4"
+      ]
     ]
   },
   {
@@ -431,6 +951,24 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "group": "Functions and modules",
+    "frames": [
+      [
+        1,
+        "Import",
+        "Path becomes available"
+      ],
+      [
+        3,
+        "Define",
+        "main is defined, with no output yet"
+      ],
+      [
+        6,
+        "Branch",
+        "run as script → main() → .csv"
+      ]
     ]
   },
   {
@@ -499,7 +1037,25 @@ export const pythonModules = [
       "For 'four', int raises ValueError before the assignment.",
       "The matching except branch runs and assigns the fallback."
     ],
-    "pitfall": "Keep the try block small so an unrelated failure is easier to locate."
+    "pitfall": "Keep the try block small so an unrelated failure is easier to locate.",
+    "group": "Errors, objects, and iteration",
+    "frames": [
+      [
+        2,
+        "Convert",
+        "int('42') → 42"
+      ],
+      [
+        2,
+        "What if?",
+        "int('four') → ValueError"
+      ],
+      [
+        4,
+        "Recover",
+        "with 'four', value becomes 0"
+      ]
+    ]
   },
   {
     "title": "Exceptions and context managers",
@@ -551,6 +1107,24 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "group": "Errors, objects, and iteration",
+    "frames": [
+      [
+        5,
+        "Enter",
+        "events = ['enter']"
+      ],
+      [
+        13,
+        "Work",
+        "events = ['enter', 'work']"
+      ],
+      [
+        9,
+        "Cleanup",
+        "events = ['enter', 'work', 'exit']"
+      ]
     ]
   },
   {
@@ -638,7 +1212,25 @@ export const pythonModules = [
       "Add 2 and yield 2. Resume at the next iteration and add 4.",
       "Add -1 to the retained total of 6 and yield 5."
     ],
-    "pitfall": "A generator is consumed as you iterate. Make a new generator to repeat the same run."
+    "pitfall": "A generator is consumed as you iterate. Make a new generator to repeat the same run.",
+    "group": "Errors, objects, and iteration",
+    "frames": [
+      [
+        2,
+        "Initialize",
+        "total = 0"
+      ],
+      [
+        5,
+        "Yield",
+        "add 2 → yield 2; add 4 → yield 6"
+      ],
+      [
+        5,
+        "Yield",
+        "add -1 → yield 5"
+      ]
+    ]
   },
   {
     "title": "Inheritance, composition, and dataclasses",
@@ -685,6 +1277,24 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "group": "Errors, objects, and iteration",
+    "frames": [
+      [
+        5,
+        "Declare",
+        "sku: str; units: int"
+      ],
+      [
+        3,
+        "Decorate",
+        "dataclass creates __init__"
+      ],
+      [
+        8,
+        "Output",
+        "Order('A1', 3).units → 3"
+      ]
     ]
   },
   {
@@ -735,6 +1345,24 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "group": "Errors, objects, and iteration",
+    "frames": [
+      [
+        3,
+        "Receive",
+        "function refers to the original callable"
+      ],
+      [
+        8,
+        "Return",
+        "wrapper is returned"
+      ],
+      [
+        7,
+        "Forward",
+        "when called, wrapper passes arguments onward"
+      ]
     ]
   },
   {
@@ -787,6 +1415,24 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "group": "Text, tools, and projects",
+    "frames": [
+      [
+        3,
+        "Declare",
+        "code: str is a type hint"
+      ],
+      [
+        4,
+        "Match",
+        "fullmatch checks the entire string"
+      ],
+      [
+        6,
+        "Output",
+        "'ORD-0420' → True"
+      ]
     ]
   },
   {
@@ -862,7 +1508,25 @@ export const pythonModules = [
       "timedelta describes a one-day interval.",
       "Adding the interval produces the next calendar date."
     ],
-    "pitfall": "Use date arithmetic for calendars instead of incrementing the day number yourself."
+    "pitfall": "Use date arithmetic for calendars instead of incrementing the day number yourself.",
+    "group": "Text, tools, and projects",
+    "frames": [
+      [
+        2,
+        "Create",
+        "date(2024, 2, 28)"
+      ],
+      [
+        2,
+        "Add",
+        "timedelta(days=1)"
+      ],
+      [
+        2,
+        "Output",
+        "2024-02-29"
+      ]
+    ]
   },
   {
     "title": "Debugging, testing, and command-line interfaces",
@@ -910,6 +1574,24 @@ export const pythonModules = [
           ]
         ]
       }
+    ],
+    "group": "Text, tools, and projects",
+    "frames": [
+      [
+        4,
+        "Configure",
+        "--limit expects int; default is 10"
+      ],
+      [
+        5,
+        "Parse",
+        "'5' → 5 (int)"
+      ],
+      [
+        5,
+        "Output",
+        "5"
+      ]
     ]
   },
   {
@@ -980,6 +1662,24 @@ export const pythonModules = [
       "Keep only the rows where region equals North.",
       "Sum the matching amounts."
     ],
-    "pitfall": "Unexpected spaces or capitalization can split a group. Decide when to normalize input."
+    "pitfall": "Unexpected spaces or capitalization can split a group. Decide when to normalize input.",
+    "group": "Text, tools, and projects",
+    "frames": [
+      [
+        1,
+        "Unpack",
+        "each row supplies region and amount"
+      ],
+      [
+        2,
+        "Filter",
+        "keep North 10 and North 4"
+      ],
+      [
+        2,
+        "Output",
+        "10 + 4 = 14"
+      ]
+    ]
   }
 ];

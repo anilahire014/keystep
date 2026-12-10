@@ -140,3 +140,22 @@ td, th { padding: 9px 4px; border-bottom: 1px solid var(--border); }
   .lesson-picker { display: grid; gap: 5px; margin-top: 8px; }
   .lesson-picker select { width: 100%; }
 }
+
+.python-animation { display: grid; gap: 10px; margin-top: 12px; }
+.python-flow { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.python-flow button[aria-current] { color: #fff; background: #5840b8; border-color: #5840b8; }
+#python-modules .python-code { margin: 0; padding: 8px 0; background: #192033; color: #f1f3ff; border-radius: 8px; }
+.python-code code { display: block; width: max-content; min-width: 100%; }
+.python-line { display: inline-block; width: 100%; padding: 2px 12px 2px 7px; border-left: 3px solid transparent; box-sizing: border-box; transition: background-color 180ms ease; }
+.python-line[aria-current] { background: #3d3268; border-left-color: #cabaff; }
+.python-line-number { display: inline-block; width: 3ch; margin-right: 1ch; color: #c8cce5; text-align: right; }
+.python-state { padding: 10px 12px; background: #eaf7f2; border-left: 4px solid #297760; border-radius: 6px; }
+.python-state [data-state] { font-family: ui-monospace, monospace; overflow-wrap: anywhere; animation: python-value-in 200ms ease-out; }
+@keyframes python-value-in { from { opacity: .55; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .python-line { transition: none; }
+  .python-state [data-state] { animation: none; }
+}
+
+.python-line.python-line-in-block { box-shadow: inset 3px 0 #60b6a4; background: #23354a; }
+.python-line.python-line-in-block[aria-current] { background: #3d3268; }
