@@ -1,3 +1,29 @@
 # Keystep
 
-A browser-based typing tutor and Excel practice course.
+Keystep is an English QWERTY typing tutor for physical keyboards. It runs as a static web app and saves results in the current browser.
+
+## Run and verify
+
+Use Node.js 20+ for tests and Python 3 for local serving.
+
+```sh
+npm test
+npm start
+```
+
+Open http://localhost:3000. There are no application dependencies to install.
+
+## Project structure
+
+- `src/domain/session.js` owns input state, deadlines, and score calculation. Callers supply a monotonic time in milliseconds.
+- `src/domain/progress.js` owns weak-key ranking, mastery, and placement rules.
+- `src/data/content.js` owns the course and generators for benchmarks and review prompts.
+- `src/data/storage.js` owns the versioned browser storage key and failure handling.
+- `src/ui/` owns DOM events, navigation, keyboard guidance, and styles.
+- `test/` verifies the domain without a browser.
+
+Corrected typos retain their first-attempt penalty. WPM uses the number of correctly advanced characters divided by five and by elapsed minutes. A lesson accuracy pass requires at least 95% first-attempt accuracy. Two passes are recommended before moving on, and learners can manually choose any stage. Weak-key ranking uses the error rate on keys with three or more first attempts. Fixed-duration tests share a rotating passage bank, and the progress page compares one-minute runs for its best-speed metric.
+
+## Excel course
+
+Choose Excel in the sidebar. Each beginner exercise has a starter workbook and worked solution. Mark completion after comparing your results. Excel progress is saved separately in your browser. Intermediate and advanced topics are listed as a roadmap.
