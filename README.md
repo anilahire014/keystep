@@ -2,16 +2,24 @@
 
 Keystep is an English QWERTY typing tutor for physical keyboards. It runs as a static web app and saves results in the current browser.
 
-## Run and verify
+## Run locally
 
-Use Node.js 20+ for tests and Python 3 for local serving.
+Clone the repository or download and extract its ZIP. Open a terminal in the project folder, the one containing `index.html`.
 
-```sh
-npm test
-npm start
-```
+To run the app, use Python 3 and a modern browser. Python's built-in HTTP server serves the static files:
 
-Open http://localhost:3000. There are no application dependencies to install.
+| Platform | Command |
+| --- | --- |
+| macOS or Linux | `python3 -m http.server 3000 --bind 127.0.0.1` |
+| Windows | `py -3 -m http.server 3000 --bind 127.0.0.1` |
+
+Open http://localhost:3000 in your browser. Keep the terminal open while practicing. Press Ctrl+C in the terminal to stop the server.
+
+Keystep has zero third-party runtime dependencies. Setup requires no `pip install`, `requirements.txt`, `npm install`, or environment variables. The Excel workbooks are included in `workbooks/`. Open them in Excel or a compatible spreadsheet app.
+
+### Run the tests
+
+With Node.js 20 or later, run `npm test` from the project folder. Node.js is only needed for the tests or the optional npm start script.
 
 ## Project structure
 
