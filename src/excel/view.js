@@ -1,17 +1,12 @@
+import { loadSection, saveSection } from '../data/account.js';
 import { createLessonIndex, selectLesson } from '../ui/lesson-index.js';
 import { connectWorkbookDownloads } from './downloads.js';
 import { mountWalkthrough } from './walkthrough.js';
 import { excelLessons } from './lessons.js';
 
-const progressKey = 'keystep.excel.v1';
-
 function getCompleted() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(progressKey));
-    return new Set(Array.isArray(saved) ? saved : []);
-  } catch {
-    return new Set();
-  }
+  const saved = loadSection('excel', []);
+  return new Set(Array.isArray(saved) ? saved : []);
 }
 
 export function showExcel(app, lessonId) {
@@ -69,10 +64,9 @@ export function showExcel(app, lessonId) {
   checkbox.onchange = () => {
     if (checkbox.checked) completed.add(lesson.id);
     else completed.delete(lesson.id);
-    try {
-      localStorage.setItem(progressKey, JSON.stringify([...completed]));
+    if (saveSection('excel', [...completed])) {
       note.hidden = true;
-    } catch {
+    } else {
       note.textContent = 'Browser storage is unavailable. This change lasts until you leave this section.';
       note.hidden = false;
     }

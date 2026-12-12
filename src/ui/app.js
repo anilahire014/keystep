@@ -1,3 +1,7 @@
+import { summarizeAttempts } from '../domain/analytics.js';
+import { mountTypingDashboard } from './typing-dashboard.js';
+import { currentAccount, initializeAccount } from '../data/account.js';
+import { showAccount } from './account-view.js';
 import { showPython } from '../python/view.js';
 import { showExcel } from '../excel/view.js';
 import { benchmarkText, lessons, lessonText, placementText, reviewText, transferText } from '../data/content.js';
@@ -7,6 +11,8 @@ import { TypingSession } from '../domain/session.js';
 import { fingerHint, makeKeyboard } from './keyboard.js';
 
 const app = document.querySelector('#app');
+await initializeAccount();
+if (currentAccount()) document.querySelector('#profile-link').textContent = 'My Profile';
 let progress = loadProgress();
 let mode = 'lesson';
 let selectedLesson = Math.max(0, lessons.findIndex((_, index) => mastery(progress, index) < 2));
@@ -16,12 +22,13 @@ let duration = 60;
 let speedGoal = null;
 const speedGoals = [30, 40];
 let transferTarget;
+let reviewTarget;
 let stopSession = () => {};
 
 function showRoute() {
   stopSession();
   const [section, lessonId] = location.hash.slice(1).split('/');
-  const route = ['course', 'progress', 'excel', 'python'].includes(section) ? section : 'practice';
+  const route = ['course', 'progress', 'excel', 'python', 'profile'].includes(section) ? section : 'practice';
   for (const link of document.querySelectorAll('.sidebar nav a')) {
     if (link.hash === '#' + route) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -30,6 +37,7 @@ function showRoute() {
   else if (route === 'progress') showProgress();
   else if (route === 'excel') showExcel(app, lessonId);
   else if (route === 'python') showPython(app, lessonId);
+  else if (route === 'profile') showAccount(app, lessonId);
   else showPractice();
   if (lessonId && (route === 'excel' || route === 'python')) {
     const heading = app.querySelector('[data-lesson-content] h2');
@@ -50,7 +58,7 @@ function openPractice(nextMode, lesson = selectedLesson) {
 function showPractice() {
   const lesson = lessons[selectedLesson];
   const weak = weakKeys(progress);
-  const target = weak[0]?.[0];
+  const target = reviewTarget ?? weak[0]?.[0];
   const completedSets = new Set(progress.sessions
     .filter(entry => entry.mode === 'lesson' && entry.lesson === selectedLesson)
     .map(entry => entry.practiceSet));
@@ -68,7 +76,7 @@ function showPractice() {
   const heading = mode === 'lesson' ? lesson.title : mode === 'review' ? 'Weak-key review' : mode === 'placement' ? 'Find your level'
     : mode === 'transfer' ? 'Apply it in a sentence' : goal === null ? 'Typing test' : goal + ' WPM test';
   const subtitle = mode === 'lesson' ? lesson.detail : mode === 'review'
-    ? 'Practice the keys you miss most.' : mode === 'placement'
+    ? (target ? 'Focus on ' + target.toUpperCase() + ', then try it in a fresh sentence.' : 'Practice the keys you miss most.') : mode === 'placement'
       ? 'Type a short sample with letters, numbers, and punctuation to get a lesson recommendation.'
       : mode === 'transfer' ? 'Use the key you just drilled in unfamiliar text.'
       : goal === null ? 'Type fresh passages to measure your speed and accuracy.'
@@ -112,7 +120,7 @@ function showPractice() {
     : mode === 'transfer' ? 'FOLLOW-UP PRACTICE' : 'TIMED BENCHMARK';
   for (const button of app.querySelectorAll('[data-mode]')) {
     button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
-    button.onclick = () => { if (mode !== button.dataset.mode) openPractice(button.dataset.mode); };
+    button.onclick = () => { if (mode !== button.dataset.mode) { reviewTarget = undefined; openPractice(button.dataset.mode); } };
   }
 
   for (const button of app.querySelectorAll('[data-goal]')) {
@@ -203,7 +211,8 @@ function showPractice() {
     const wpm = goal === null ? roundedWpm : Number(exactWpm.toFixed(1));
     const goalResult = goal === null ? {} : { goal, passed: exactWpm >= goal };
     progress = recordSession(progress, {
-      mode, lesson: selectedLesson, duration: session.duration, wpm, accuracy, correct, attempts, ...goalResult,
+      mode, lesson: selectedLesson, duration: session.duration, wpm, exactWpm, accuracy, correct, attempts, ...goalResult,
+      analysis: summarizeAttempts(session.firstAttempts),
       ...(mode === 'lesson' ? { practiceSet: setIndex } : {}), date: new Date().toISOString()
     }, session.firstAttempts);
     const saved = saveProgress(progress);
@@ -314,26 +323,18 @@ function showCourse() {
 
 function showProgress() {
   app.innerHTML = `
-    <header class="page-header"><p class="eyebrow">YOUR TYPING HISTORY</p><h1>Progress</h1>
-      <p>Track completed sessions and see where to focus your next drill.</p></header>
-    <div class="progress-grid">
-      <section class="panel summary"><h2>Sessions</h2><strong id="count"></strong><p>Completed practice sessions</p></section>
-      <section class="panel summary"><h2>Best 1-minute test</h2><strong id="best"></strong><p>Words per minute</p></section>
-      <section class="panel summary"><h2>Review keys</h2><div id="weak"></div></section>
-    </div>
+    <header class="page-header"><p class="eyebrow">YOUR TYPING HISTORY</p><h1>My Progress</h1>
+      <p id="progress-intro"></p></header>
+    <div id="typing-dashboard"></div>
     <section class="panel history"><h2>Recent activity</h2><div id="history"></div></section>
   `;
-  app.querySelector('#count').textContent = progress.sessions.length;
-  const tests = progress.sessions.filter(entry => entry.mode === 'test' && entry.duration === 60);
-  app.querySelector('#best').textContent = tests.length ? Math.max(...tests.map(entry => entry.wpm)) : '–';
-  const weak = weakKeys(progress).slice(0, 4);
-  const weakNode = app.querySelector('#weak');
-  if (!weak.length) weakNode.textContent = 'No recurring mistakes yet.';
-  weak.forEach(([key, counts]) => {
-    const chip = document.createElement('span');
-    chip.className = 'chip';
-    chip.textContent = key.toUpperCase() + ' · ' + counts.misses + '/' + counts.attempts;
-    weakNode.append(chip);
+  const account = currentAccount();
+  const identity = account ? account.profile.name + ' · ' : 'Guest practice · ';
+  app.querySelector('#progress-intro').textContent = identity + progress.sessions.length + ' completed sessions';
+  mountTypingDashboard(app.querySelector('#typing-dashboard'), progress, {
+    goal: account?.profile.goal ?? 40,
+    startDrill: key => { reviewTarget = key; openPractice('review'); },
+    startTest: () => { duration = 60; speedGoal = null; openPractice('test'); }
   });
   const history = app.querySelector('#history');
   if (!progress.sessions.length) {

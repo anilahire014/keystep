@@ -7,6 +7,7 @@ export class TypingSession {
     this.ended = null;
     this.error = false;
     this.firstAttempts = [];
+    this.lastAdvance = null;
   }
 
   get expected() {
@@ -17,14 +18,25 @@ export class TypingSession {
     if (this.ended !== null || this.tick(now)) return;
     this.started ??= now;
     const correct = key === this.expected;
-    this.firstAttempts[this.position] ??= { key: this.expected, correct };
+    const previous = this.firstAttempts[this.position - 1];
+    const elapsed = this.lastAdvance === null ? null : now - this.lastAdvance;
+    const inRhythm = correct && previous?.correct && elapsed !== null && elapsed >= 0 && elapsed <= 2000;
+    this.firstAttempts[this.position] ??= {
+      key: this.expected, correct, typed: key, delay: inRhythm ? Math.round(elapsed) : null
+    };
     this.error = !correct;
-    if (correct) this.position++;
+    if (correct) {
+      this.lastAdvance = now;
+      this.position++;
+    } else {
+      this.lastAdvance = null;
+    }
     if (this.position === this.characters.length) this.ended = now;
   }
 
   backspace() {
     if (this.ended !== null) return;
+    this.lastAdvance = null;
     if (this.error) {
       this.error = false;
     } else {

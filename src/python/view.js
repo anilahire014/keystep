@@ -1,17 +1,12 @@
+import { loadSection, saveSection } from '../data/account.js';
 import { mountCodeAnimation } from './animation.js';
 import { createLessonIndex, selectLesson } from '../ui/lesson-index.js';
 import { pythonModules } from './lessons.js';
 import { exerciseExample, practiceScript } from './scripts.js';
 
-const progressKey = 'keystep.python.v1';
-
 function loadCompleted() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(progressKey));
-    return new Set(Array.isArray(saved) ? saved : []);
-  } catch {
-    return new Set();
-  }
+  const saved = loadSection('python', []);
+  return new Set(Array.isArray(saved) ? saved : []);
 }
 
 function downloadScript(link, exercise, solution) {
@@ -106,10 +101,9 @@ export function showPython(app, moduleId) {
     checkbox.onchange = () => {
       if (checkbox.checked) completed.add(exercise.id);
       else completed.delete(exercise.id);
-      try {
-        localStorage.setItem(progressKey, JSON.stringify([...completed]));
+      if (saveSection('python', [...completed])) {
         notice.hidden = true;
-      } catch {
+      } else {
         notice.textContent = 'Browser storage is unavailable. Completion lasts until you leave this section.';
         notice.hidden = false;
       }

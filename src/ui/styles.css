@@ -159,3 +159,37 @@ td, th { padding: 9px 4px; border-bottom: 1px solid var(--border); }
 
 .python-line.python-line-in-block { box-shadow: inset 3px 0 #60b6a4; background: #23354a; }
 .python-line.python-line-in-block[aria-current] { background: #3d3268; }
+
+.account-panel { max-width: 620px; }
+.account-form { display: grid; gap: 12px; margin-top: 12px; }
+.account-form label { display: grid; gap: 5px; font-weight: 600; }
+.account-form input, .account-form select {
+  width: 100%; border: 1px solid var(--border); border-radius: 7px;
+  padding: 8px; background: #fff; color: inherit; font: inherit;
+}
+.account-form button, .account-actions { justify-self: start; }
+.account-actions { margin-top: 14px; }
+.account-message, .sync-status { overflow-wrap: anywhere; }
+.sync-status { font-size: 13px; }
+.sync-status:empty { display: none; }
+
+.dashboard-card { margin-top: 14px; }
+.dashboard-card ul { margin-bottom: 0; padding-left: 20px; }
+.dashboard-card button[data-practice] { margin-top: 12px; }
+.dashboard-metrics, .dashboard-columns { display: grid; gap: 12px; }
+.dashboard-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 14px 0 8px; }
+.dashboard-metrics strong, .dashboard-metrics small { display: block; }
+.dashboard-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trend-list { display: grid; gap: 6px; margin-top: 12px; }
+.trend-row { display: grid; grid-template-columns: 52px minmax(35px, 1fr) minmax(100px, auto); gap: 8px; align-items: center; font-size: 13px; }
+.trend-row meter { width: 100%; }
+.typing-heatmap { margin: 12px 0; }
+.heat-row { display: flex; justify-content: center; gap: 4px; margin: 4px 0; }
+.heat-key { display: grid; place-items: center; width: min(40px, 9%); min-height: 30px; border-radius: 5px; background: #edf0f7; color: #343d55; font-weight: 750; }
+.heat-key[data-level=good] { background: #d4f0e4; color: #145640; }
+.heat-key[data-level=some] { background: #fff0c6; color: #654600; }
+.heat-key[data-level=high] { background: #ffdce4; color: #842644; }
+@media (max-width: 640px) {
+  .dashboard-columns, .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
