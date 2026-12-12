@@ -101,6 +101,10 @@ def clean_profile(data):
     if type(goal) is not int or not 10 <= goal <= 250:
         raise RequestError("Choose a typing target from 10 to 250 WPM.")
     profile["goal"] = goal
+    path = data.get("practicePath", "")
+    if path not in ("", "everyday", "office", "jobs"):
+        raise RequestError("Choose a valid practice path.")
+    profile["practicePath"] = path
     return profile
 
 

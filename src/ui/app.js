@@ -1,4 +1,7 @@
-import { summarizeAttempts } from '../domain/analytics.js';
+import { coachedText, pathPassage, practicePaths, supportsCoaching } from '../data/coaching-content.js';
+import { coachingComparison, coachingSample, nextCoachingPhase } from '../domain/coaching.js';
+import { showCoach, mountWeeklyReport } from './coaching-view.js';
+import { analyzeProgress, summarizeAttempts } from '../domain/analytics.js';
 import { mountTypingDashboard } from './typing-dashboard.js';
 import { currentAccount, initializeAccount } from '../data/account.js';
 import { showAccount } from './account-view.js';
@@ -23,12 +26,14 @@ let speedGoal = null;
 const speedGoals = [30, 40];
 let transferTarget;
 let reviewTarget;
+let coachingRun;
+let practicePath;
 let stopSession = () => {};
 
 function showRoute() {
   stopSession();
   const [section, lessonId] = location.hash.slice(1).split('/');
-  const route = ['course', 'progress', 'excel', 'python', 'profile'].includes(section) ? section : 'practice';
+  const route = ['course', 'progress', 'excel', 'python', 'profile', 'coach'].includes(section) ? section : 'practice';
   for (const link of document.querySelectorAll('.sidebar nav a')) {
     if (link.hash === '#' + route) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -37,6 +42,7 @@ function showRoute() {
   else if (route === 'progress') showProgress();
   else if (route === 'excel') showExcel(app, lessonId);
   else if (route === 'python') showPython(app, lessonId);
+  else if (route === 'coach') openCoach();
   else if (route === 'profile') showAccount(app, lessonId);
   else showPractice();
   if (lessonId && (route === 'excel' || route === 'python')) {
@@ -55,7 +61,39 @@ function openPractice(nextMode, lesson = selectedLesson) {
   else showRoute();
 }
 
+const coachingHeads = {
+  baseline: ['Coaching baseline', 'Type this passage to measure your first-attempt accuracy before the drill.'],
+  drill: ['Focused coaching drill', 'Practice the target at a steady rhythm. Slow down when you miss it.'],
+  followup: ['Coaching follow-up', 'Type a different passage to see how accurately you use the same key or pair.']
+};
+
+function openCoach() {
+  const goal = currentAccount()?.profile.goal ?? 40;
+  const report = analyzeProgress(progress, 60, goal);
+  showCoach(app, progress, {
+    chooseTarget: () => [...report.weakPairs, ...report.weak, ...weakKeys(progress)]
+      .find(([key]) => supportsCoaching(key))?.[0] ?? 'th',
+    startCoaching: (path, target, unfinished) => {
+      const id = Array.from(crypto.getRandomValues(new Uint32Array(4)), value => value.toString(16)).join('-');
+      coachingRun = unfinished ?? { id, path, target, seed: crypto.getRandomValues(new Uint32Array(1))[0], results: {} };
+      openPractice('coaching');
+    },
+    startPath: path => {
+      if (path === 'jobs') {
+        duration = 60;
+        speedGoal = goal;
+        openPractice('test');
+        return;
+      }
+      practicePath = path;
+      openPractice('path');
+    }
+  });
+}
+
 function showPractice() {
+  const phase = mode === 'coaching' ? nextCoachingPhase(coachingRun) : null;
+  if (mode === 'coaching' && !phase) mode = 'lesson';
   const lesson = lessons[selectedLesson];
   const weak = weakKeys(progress);
   const target = reviewTarget ?? weak[0]?.[0];
@@ -68,14 +106,19 @@ function showPractice() {
   const offset = progress.sessions.filter(entry => entry.mode === mode).length;
   const goal = mode === 'test' ? speedGoal : null;
   const testDuration = goal === null ? duration : 60;
-  const prompt = mode === 'lesson' ? lessonText(selectedLesson, setIndex)
+  const prompt = phase ? coachedText(coachingRun, phase)
+    : mode === 'path' ? pathPassage(practicePath, progress.sessions.filter(entry => entry.path === practicePath).length)
+    : mode === 'lesson' ? lessonText(selectedLesson, setIndex)
     : mode === 'review' ? reviewText(target ?? 'a', offset)
     : mode === 'placement' ? placementText
     : mode === 'transfer' ? transferText(transferTarget, offset) : benchmarkText(offset, testDuration);
   const session = new TypingSession(prompt, mode === 'test' ? testDuration : null);
-  const heading = mode === 'lesson' ? lesson.title : mode === 'review' ? 'Weak-key review' : mode === 'placement' ? 'Find your level'
+  const heading = phase ? coachingHeads[phase][0] : mode === 'path' ? practicePaths[practicePath].title
+    : mode === 'lesson' ? lesson.title : mode === 'review' ? 'Weak-key review' : mode === 'placement' ? 'Find your level'
     : mode === 'transfer' ? 'Apply it in a sentence' : goal === null ? 'Typing test' : goal + ' WPM test';
-  const subtitle = mode === 'lesson' ? lesson.detail : mode === 'review'
+  const subtitle = phase ? coachingHeads[phase][1] + ' Target: ' + coachingRun.target.toUpperCase() + '.'
+    : mode === 'path' ? practicePaths[practicePath].detail
+    : mode === 'lesson' ? lesson.detail : mode === 'review'
     ? (target ? 'Focus on ' + target.toUpperCase() + ', then try it in a fresh sentence.' : 'Practice the keys you miss most.') : mode === 'placement'
       ? 'Type a short sample with letters, numbers, and punctuation to get a lesson recommendation.'
       : mode === 'transfer' ? 'Use the key you just drilled in unfamiliar text.'
@@ -90,7 +133,7 @@ function showPractice() {
     </div>
     ${mode === 'test' ? `<div class="mode-bar" role="group" aria-label="Speed test target">
       <button data-goal="">Open test</button>
-      ${speedGoals.map(value => '<button data-goal="' + value + '">' + value + ' WPM</button>').join('')}
+      ${[...new Set([...speedGoals, currentAccount()?.profile.goal ?? 40])].map(value => '<button data-goal="' + value + '">' + value + ' WPM</button>').join('')}
     </div>` : ''}
     <section class="panel practice-panel" aria-labelledby="session-title">
       <div class="panel-head"><div><p class="eyebrow session-label"></p><h2 id="session-title"></h2>
@@ -115,7 +158,8 @@ function showPractice() {
   const find = selector => app.querySelector(selector);
   find('#session-title').textContent = heading;
   find('#session-detail').textContent = subtitle;
-  find('.session-label').textContent = mode === 'lesson' ? 'LESSON ' + (selectedLesson + 1) + ' OF ' + lessons.length
+  find('.session-label').textContent = phase ? 'TYPING COACH' : mode === 'path' ? 'PRACTICE PATH'
+    : mode === 'lesson' ? 'LESSON ' + (selectedLesson + 1) + ' OF ' + lessons.length
     : mode === 'review' ? (target ? 'PERSONALIZED PRACTICE' : 'WARM-UP') : mode === 'placement' ? 'PLACEMENT CHECK'
     : mode === 'transfer' ? 'FOLLOW-UP PRACTICE' : 'TIMED BENCHMARK';
   for (const button of app.querySelectorAll('[data-mode]')) {
@@ -210,9 +254,16 @@ function showPractice() {
     const { wpm: roundedWpm, exactWpm, accuracy, correct, attempts } = session.metrics(now);
     const wpm = goal === null ? roundedWpm : Number(exactWpm.toFixed(1));
     const goalResult = goal === null ? {} : { goal, passed: exactWpm >= goal };
+    const sample = phase ? coachingSample(session.firstAttempts, coachingRun.target) : null;
+    const coaching = phase ? {
+      id: coachingRun.id, phase, target: coachingRun.target, path: coachingRun.path, seed: coachingRun.seed, sample
+    } : null;
+    if (phase) coachingRun.results[phase] = sample;
     progress = recordSession(progress, {
       mode, lesson: selectedLesson, duration: session.duration, wpm, exactWpm, accuracy, correct, attempts, ...goalResult,
       analysis: summarizeAttempts(session.firstAttempts),
+      ...(coaching ? { coaching } : {}),
+      ...(mode === 'path' ? { path: practicePath } : {}),
       ...(mode === 'lesson' ? { practiceSet: setIndex } : {}), date: new Date().toISOString()
     }, session.firstAttempts);
     const saved = saveProgress(progress);
@@ -225,6 +276,7 @@ function showPractice() {
     input.disabled = true;
     const results = find('#results');
     results.hidden = false;
+    if (phase) find('#restart').hidden = true;
     results.innerHTML = '<strong>Session complete</strong><p></p><div class="result-actions"></div>';
     const recommended = mode === 'placement' ? recommendLesson(100 * correct / attempts, wpm) : null;
     if (goal !== null) results.querySelector('strong').textContent =
@@ -232,7 +284,7 @@ function showPractice() {
     results.querySelector('p').textContent = wpm + ' WPM · ' + accuracy + '% first-attempt accuracy.'
       + (recommended !== null ? ' Suggested starting lesson: ' + lessons[recommended].title + '.' : '')
       + (focusAttempts.length ? ' ' + focusKey.toUpperCase() + ': ' + focusCorrect + '/' + focusAttempts.length + ' correct on the first try.' : '')
-      + (nextTarget ? ' Suggested review key: ' + nextTarget.toUpperCase() + '.' : '')
+      + (nextTarget && !phase ? ' Suggested review key: ' + nextTarget.toUpperCase() + '.' : '')
       + (saved ? '' : ' Browser storage is unavailable. Progress will last until you leave this page.');
     const actions = results.querySelector('.result-actions');
     const addAction = (label, handler) => {
@@ -242,6 +294,20 @@ function showPractice() {
       button.onclick = handler;
       actions.append(button);
     };
+    if (phase) {
+      const result = document.createElement('p');
+      const label = coachingRun.target.toUpperCase();
+      const comparison = phase === 'followup' ? coachingComparison(coachingRun) : null;
+      result.textContent = comparison
+        ? label + ' first-attempt accuracy: ' + comparison.before.correct + '/' + comparison.before.total
+          + ' on the baseline → ' + comparison.after.correct + '/' + comparison.after.total + ' on the new passage ('
+          + Math.round(comparison.beforeAccuracy) + '% → ' + Math.round(comparison.afterAccuracy) + '%).'
+        : label + ' first-attempt accuracy: ' + sample.correct + '/' + sample.total + '.';
+      results.insertBefore(result, actions);
+      const following = nextCoachingPhase(coachingRun);
+      if (following) addAction('Start ' + (following === 'drill' ? 'focused drill' : 'follow-up passage'), () => openPractice('coaching'));
+      addAction('Back to Typing Coach', () => { location.hash = '#coach'; });
+    }
     if (recommended !== null) addAction('Start suggested lesson', () => openPractice('lesson', recommended));
     if (mode === 'review' && target && transferText(target, 0)) {
       addAction('Try a fresh sentence', () => { transferTarget = target; openPractice('transfer'); });
@@ -256,7 +322,7 @@ function showPractice() {
     if (mode === 'lesson' && mastery(progress, selectedLesson) >= 2 && selectedLesson < lessons.length - 1) {
       addAction('Next lesson', () => openPractice('lesson', selectedLesson + 1));
     }
-    if (nextTarget && mode !== 'review') addAction('Review weak keys', () => openPractice('review'));
+    if (nextTarget && !phase && mode !== 'review') addAction('Review weak keys', () => openPractice('review'));
     addAction('View progress', () => { location.hash = '#progress'; });
     actions.firstElementChild.focus();
   }
@@ -325,12 +391,13 @@ function showProgress() {
   app.innerHTML = `
     <header class="page-header"><p class="eyebrow">YOUR TYPING HISTORY</p><h1>My Progress</h1>
       <p id="progress-intro"></p></header>
-    <div id="typing-dashboard"></div>
+    <div id="typing-dashboard"></div><div id="progress-weekly"></div>
     <section class="panel history"><h2>Recent activity</h2><div id="history"></div></section>
   `;
   const account = currentAccount();
   const identity = account ? account.profile.name + ' · ' : 'Guest practice · ';
   app.querySelector('#progress-intro').textContent = identity + progress.sessions.length + ' completed sessions';
+  mountWeeklyReport(app.querySelector('#progress-weekly'), progress.sessions);
   mountTypingDashboard(app.querySelector('#typing-dashboard'), progress, {
     goal: account?.profile.goal ?? 40,
     startDrill: key => { reviewTarget = key; openPractice('review'); },
@@ -346,6 +413,8 @@ function showProgress() {
   progress.sessions.slice(-15).reverse().forEach(entry => {
     const label = entry.mode === 'lesson' ? lessons[entry.lesson]?.title ?? 'Guided lesson'
       : entry.mode === 'test' ? (entry.goal ? entry.goal + ' WPM test · ' + (entry.passed ? 'Passed' : 'Below target') : entry.duration / 60 + '-minute test')
+      : entry.coaching ? (coachingHeads[entry.coaching.phase]?.[0] ?? 'Typing Coach')
+      : entry.path ? (practicePaths[entry.path]?.title ?? 'Practice path')
       : { review: 'Weak-key review', transfer: 'Follow-up practice', placement: 'Placement check' }[entry.mode] ?? 'Practice';
     const row = table.tBodies[0].insertRow();
     [label, new Date(entry.date).toLocaleDateString(), entry.wpm, entry.accuracy + '%']

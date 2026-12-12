@@ -42,6 +42,10 @@ A static hosting copy still supports guest practice. Account holders can import 
 
 Corrected typos retain their first-attempt penalty. WPM uses the number of correctly advanced characters divided by five and by elapsed minutes. A lesson accuracy pass requires at least 95% first-attempt accuracy. Two passes are recommended before moving on, and learners can manually choose any stage. Weak-key ranking uses the error rate on keys with three or more first attempts. Fixed-duration tests share a rotating passage bank. My Progress compares runs of the same duration and tracks your 30 and 40 WPM results.
 
+## Typing Coach
+
+Choose a practice path for everyday typing, office work, or job-test preparation. A coaching round measures one key or letter pair in a baseline passage, gives you a targeted drill, then checks the same skill in a different passage. Finish an unfinished round from Typing Coach. The weekly report compares the last seven local calendar days with the seven before them. It compares speed and accuracy using one-minute tests only.
+
 ## Excel course
 
 Choose Excel in the sidebar for 20 exercises across beginner foundations, office workflows, formulas and reporting, advanced analysis, and timed job practice. The original four exercises include XLSX workbooks. The remaining exercises include starter and solution CSV files. Open CSVs in Excel and save a copy as XLSX to retain tables, formatting, PivotTables, or charts. Compare your results with the check in each exercise. Excel progress is saved separately in your browser.

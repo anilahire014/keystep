@@ -193,3 +193,17 @@ td, th { padding: 9px 4px; border-bottom: 1px solid var(--border); }
   .dashboard-columns, .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+.coach-paths { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.coach-paths button[aria-pressed=true] { background: var(--tint); color: var(--accent); border-color: var(--accent); }
+.coach-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; list-style-position: inside; }
+.coach-steps li { padding: 8px; border-radius: 6px; background: var(--tint); }
+.weekly-stats { margin-top: 10px; }
+.weekly-stats th[scope=row] { font-weight: 550; }
+.week-activity { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+.week-activity div { display: grid; gap: 4px; text-align: center; font-size: 13px; }
+.week-activity strong { border-radius: 5px; padding: 3px; background: var(--border); }
+.week-activity strong.is-active { background: #d4f0e4; color: #145640; }
+@media (max-width: 520px) {
+  .coach-steps { grid-template-columns: minmax(0, 1fr); }
+}

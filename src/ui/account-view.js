@@ -96,10 +96,13 @@ function showProfile(app, account) {
     </section>`;
   app.querySelector('#profile-username').textContent = '@' + account.username;
   const form = app.querySelector('form');
-  for (const [key, value] of Object.entries(account.profile)) form.elements.namedItem(key).value = value;
+  for (const [key, value] of Object.entries(account.profile)) {
+    const field = form.elements.namedItem(key);
+    if (field) field.value = value;
+  }
   const message = app.querySelector('.account-message');
   bindSubmit(form, message, async data => {
-    account.profile = await api('profile', 'PUT', data);
+    account.profile = await api('profile', 'PUT', { ...account.profile, ...data });
     message.textContent = 'Profile saved.';
   });
 
