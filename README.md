@@ -44,7 +44,7 @@ Corrected typos retain their first-attempt penalty. WPM uses the number of corre
 
 ## Coder practice
 
-In **Practice**, turn the **Coder practice** switch on to choose from 78 sets. The Python, MySQL, and JavaScript tracks are organized from basics through advanced topics. Symbols, HTML/CSS, and JSON have their own tracks. Each set explains a concept shown in its snippet. Type the code exactly, using spaces to indent and Enter at each line-break marker. Advanced sets use a Keystep practice target of 60 WPM with 98% first-attempt accuracy. Coder sessions are saved in history and have separate completion counts. Turn the switch off to return to regular typing.
+In **Practice**, turn the **Coder practice** switch on to choose from 78 topics, with 15 snippets per topic (1,170 total). The Python, MySQL, and JavaScript tracks are organized from basics through advanced topics. Symbols, HTML/CSS, and JSON have their own tracks. Choose a track, topic, and snippet. Every topic keeps its original example and adds two approaches practiced across seven scenarios. Each variation explains what to look for, and completion is tracked per snippet. Type the code exactly, using spaces to indent and Enter at each line-break marker. Advanced sets use a Keystep practice target of 60 WPM with 98% first-attempt accuracy. Coder sessions are saved in history and have separate completion counts. Turn the switch off to return to regular typing.
 
 ## Typing Coach
 

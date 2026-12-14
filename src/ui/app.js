@@ -1,3 +1,4 @@
+import { coderVariationCount, coderVariations, completedCoderVariations } from '../data/coder-variations.js';
 import { coderLevels, coderSets, coderTracks, coderTrackSets, expertCoderGoal } from '../data/coder-content.js';
 import { coachedText, pathPassage, practicePaths, supportsCoaching } from '../data/coaching-content.js';
 import { coachingComparison, coachingSample, nextCoachingPhase } from '../domain/coaching.js';
@@ -21,6 +22,7 @@ let progress = loadProgress();
 let mode = 'lesson';
 let regularMode = mode;
 let selectedCoderSet = null;
+let selectedCoderVariation = null;
 let coderTrack = 'Python';
 let selectedLesson = Math.max(0, lessons.findIndex((_, index) => mastery(progress, index) < 2));
 if (lessons.every((_, index) => mastery(progress, index) >= 2)) selectedLesson = lessons.length - 1;
@@ -100,14 +102,21 @@ function showPractice() {
   const phase = mode === 'coaching' ? nextCoachingPhase(coachingRun) : null;
   if (mode === 'coaching' && !phase) mode = 'lesson';
   const coder = mode === 'coder';
-  const coderResults = coder ? progress.sessions.filter(entry => entry.mode === 'coder') : [];
-  const completedCoderSets = new Set(coderResults.map(entry => entry.coderSet));
+  const completedCoderSets = coder ? completedCoderVariations(progress.sessions) : null;
   const trackSets = coder ? coderTrackSets(coderTrack) : [];
   if (coder && !trackSets.some(set => set.index === selectedCoderSet)) {
-    selectedCoderSet = (trackSets.find(set => !completedCoderSets.has(set.index)) ?? trackSets[0]).index;
+    selectedCoderSet = (trackSets.find(set => (completedCoderSets.get(set.index)?.size ?? 0) < coderVariationCount)
+      ?? trackSets[0]).index;
+    selectedCoderVariation = null;
   }
   const nextCodeSet = coder ? trackSets[trackSets.findIndex(set => set.index === selectedCoderSet) + 1] : null;
   const codeSet = coder ? coderSets[selectedCoderSet] : null;
+  const snippets = coder ? coderVariations(codeSet) : [];
+  const completedSnippets = coder ? completedCoderSets.get(selectedCoderSet) ?? new Set() : null;
+  if (coder && selectedCoderVariation === null) {
+    selectedCoderVariation = Math.max(0, snippets.findIndex((_, index) => !completedSnippets.has(index)));
+  }
+  const snippet = coder ? snippets[selectedCoderVariation] : null;
   const lesson = lessons[selectedLesson];
   const weak = weakKeys(progress);
   const target = reviewTarget ?? weak[0]?.[0];
@@ -120,7 +129,7 @@ function showPractice() {
   const offset = progress.sessions.filter(entry => entry.mode === mode).length;
   const goal = mode === 'test' ? speedGoal : null;
   const testDuration = goal === null ? duration : 60;
-  const prompt = coder ? codeSet.text : phase ? coachedText(coachingRun, phase)
+  const prompt = coder ? snippet.text : phase ? coachedText(coachingRun, phase)
     : mode === 'path' ? pathPassage(practicePath, progress.sessions.filter(entry => entry.path === practicePath).length)
     : mode === 'lesson' ? lessonText(selectedLesson, setIndex)
     : mode === 'review' ? reviewText(target ?? 'a', offset)
@@ -160,7 +169,8 @@ function showPractice() {
       ${mode === 'test' && goal === null ? '<label class="duration">Duration <select><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label>' : ['lesson', 'review'].includes(mode) ? '<label class="hints"><input type="checkbox" checked> Key hints</label>' : ''}</div>
       ${coder ? `<div class="coder-selectors">
         <label class="duration coder-picker">Track <select id="coder-track"></select></label>
-        <label class="duration coder-picker">Code set <select id="coder-set"></select></label>
+        <label class="duration coder-picker">Topic <select id="coder-set"></select></label>
+        <label class="duration coder-picker">Snippet <select id="coder-variation"></select></label>
       </div>
       <aside class="coder-concept" aria-labelledby="coder-concept-title">
         <p class="eyebrow">CONCEPT</p><h3 id="coder-concept-title"></h3><p id="coder-explanation"></p>
@@ -201,7 +211,17 @@ function showPractice() {
   const codeMenu = find('#coder-set');
   if (codeMenu) {
     find('#coder-concept-title').textContent = codeSet.concept;
-    find('#coder-explanation').textContent = codeSet.explanation;
+    find('#coder-explanation').textContent = snippet.explanation;
+    const variation = find('#coder-variation');
+    snippets.forEach((item, index) => {
+      variation.add(new Option((index + 1) + '. ' + item.title + (completedSnippets.has(index) ? ' · Completed' : ''), index));
+    });
+    variation.value = selectedCoderVariation;
+    variation.onchange = () => {
+      selectedCoderVariation = Number(variation.value);
+      showRoute();
+      app.querySelector('#typing-input').focus();
+    };
     const trackMenu = find('#coder-track');
     for (const track of coderTracks) trackMenu.add(new Option(track, track));
     trackMenu.value = coderTrack;
@@ -216,7 +236,8 @@ function showPractice() {
       const options = document.createElement('optgroup');
       options.label = level;
       for (const { title, index } of sets) {
-        const label = title + (completedCoderSets.has(index) ? ' · Completed' : '');
+        const finished = completedCoderSets.get(index)?.size ?? 0;
+        const label = title + (finished ? ' · ' + finished + '/' + coderVariationCount : '');
         options.append(new Option(label, index));
       }
       codeMenu.append(options);
@@ -224,6 +245,7 @@ function showPractice() {
     codeMenu.value = selectedCoderSet;
     codeMenu.onchange = () => {
       selectedCoderSet = Number(codeMenu.value);
+      selectedCoderVariation = null;
       showRoute();
       app.querySelector('#typing-input').focus();
     };
@@ -334,7 +356,7 @@ function showPractice() {
       analysis: summarizeAttempts(session.firstAttempts),
       ...(coaching ? { coaching } : {}),
       ...(mode === 'path' ? { path: practicePath } : {}),
-      ...(coder ? { coderSet: selectedCoderSet, ...(codeSet.expert ? { coderPassed } : {}) } : {}),
+      ...(coder ? { coderSet: selectedCoderSet, coderVariation: selectedCoderVariation, ...(codeSet.expert ? { coderPassed } : {}) } : {}),
       ...(mode === 'lesson' ? { practiceSet: setIndex } : {}), date: new Date().toISOString()
     }, session.firstAttempts);
     const saved = saveProgress(progress);
@@ -378,8 +400,14 @@ function showPractice() {
           .slice(0, 4).map(([key, count]) => (key === '\n' ? 'Enter' : key === ' ' ? 'Space' : key) + ' × ' + count).join(', ');
         results.insertBefore(note, actions);
       }
-      if (nextCodeSet) addAction('Next code set', () => {
+      if (selectedCoderVariation + 1 < snippets.length) addAction('Next snippet', () => {
+        selectedCoderVariation++;
+        showRoute();
+        app.querySelector('#typing-input').focus();
+      });
+      else if (nextCodeSet) addAction('Next topic', () => {
         selectedCoderSet = nextCodeSet.index;
+        selectedCoderVariation = null;
         showRoute();
         app.querySelector('#typing-input').focus();
       });
@@ -496,10 +524,13 @@ function showProgress() {
     const panel = document.createElement('section');
     panel.className = 'panel dashboard-card';
     panel.innerHTML = '<h2>Coder practice</h2><p></p><button type="button" class="secondary">Open coder practice</button>';
-    const finished = new Set(codeSessions.map(entry => entry.coderSet)).size;
+    const byTopic = completedCoderVariations(codeSessions);
+    const finished = [...byTopic.values()].reduce((sum, snippets) => sum + snippets.size, 0);
+    const mastered = [...byTopic.values()].filter(snippets => snippets.size === coderVariationCount).length;
     const expert = new Set(codeSessions.filter(entry => entry.coderPassed).map(entry => entry.coderSet)).size;
-    panel.querySelector('p').textContent = finished + ' of ' + coderSets.length + ' sets completed · '
-      + expert + ' of ' + coderSets.filter(set => set.expert).length + ' expert targets reached.';
+    panel.querySelector('p').textContent = finished + ' of ' + coderSets.length * coderVariationCount
+      + ' snippets completed · ' + mastered + '/' + coderSets.length + ' topics completed · '
+      + expert + ' advanced topics with a target reached.';
     panel.querySelector('button').onclick = () => openPractice('coder');
     app.querySelector('#coder-progress').append(panel);
   }
@@ -519,7 +550,7 @@ function showProgress() {
   progress.sessions.slice(-15).reverse().forEach(entry => {
     const label = entry.mode === 'lesson' ? lessons[entry.lesson]?.title ?? 'Guided lesson'
       : entry.mode === 'test' ? (entry.goal ? entry.goal + ' WPM test · ' + (entry.passed ? 'Passed' : 'Below target') : entry.duration / 60 + '-minute test')
-      : entry.mode === 'coder' ? 'Coder · ' + (coderSets[entry.coderSet]?.title ?? 'Code practice')
+      : entry.mode === 'coder' ? 'Coder · ' + (coderSets[entry.coderSet]?.title ?? 'Code practice') + ' · Snippet ' + ((entry.coderVariation ?? 0) + 1)
       : entry.coaching ? (coachingHeads[entry.coaching.phase]?.[0] ?? 'Typing Coach')
       : entry.path ? (practicePaths[entry.path]?.title ?? 'Practice path')
       : { review: 'Weak-key review', transfer: 'Follow-up practice', placement: 'Placement check' }[entry.mode] ?? 'Practice';

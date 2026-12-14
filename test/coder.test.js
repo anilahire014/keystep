@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { coderSets } from '../src/data/coder-content.js';
+import { coderVariationCount, coderVariations, completedCoderVariations } from '../src/data/coder-variations.js';
 import { analyzeProgress } from '../src/domain/analytics.js';
 import { emptyProgress, recordSession, weakKeys } from '../src/domain/progress.js';
 import { TypingSession } from '../src/domain/session.js';
@@ -41,4 +42,34 @@ test('each coder set has an explanation and existing practice indexes stay stabl
     assert.ok(coderLevels.every(level => sets.filter(set => set.level === level).length >= 6));
     for (const set of sets) assert.equal(coderSets[set.index].title, set.title);
   }
+});
+
+test('every coder topic offers 15 distinct explained snippets', () => {
+  const seen = new Set();
+  assert.equal(coderVariationCount, 15);
+  for (const topic of coderSets) {
+    const snippets = coderVariations(topic);
+    assert.equal(snippets.length, 15, topic.title);
+    assert.equal(snippets[0].text, topic.text);
+    for (const snippet of snippets) {
+      assert.ok(snippet.title && snippet.explanation);
+      assert.doesNotMatch(snippet.text, /[«»]|\bundefined\b/);
+      assert.ok(!seen.has(snippet.text), topic.title + ': ' + snippet.title);
+      seen.add(snippet.text);
+    }
+  }
+  assert.equal(seen.size, 1170);
+});
+
+test('older coder history counts as snippet one and repeated runs count once', () => {
+  const completed = completedCoderVariations([
+    { mode: 'coder', coderSet: 4 },
+    { mode: 'coder', coderSet: 4, coderVariation: 0 },
+    { mode: 'coder', coderSet: 4, coderVariation: 1 },
+    { mode: 'coder', coderSet: 23, coderVariation: 14 },
+    { mode: 'lesson', lesson: 4 }
+  ]);
+  assert.deepEqual([...completed.get(4)], [0, 1]);
+  assert.deepEqual([...completed.get(23)], [14]);
+  assert.equal(completed.size, 2);
 });
