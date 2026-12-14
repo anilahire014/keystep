@@ -207,3 +207,13 @@ td, th { padding: 9px 4px; border-bottom: 1px solid var(--border); }
 @media (max-width: 520px) {
   .coach-steps { grid-template-columns: minmax(0, 1fr); }
 }
+
+.coder-toggle { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 14px; font-weight: 650; cursor: pointer; }
+.coder-toggle input { appearance: none; width: 38px; height: 22px; margin: 0; padding: 2px; border: 1px solid var(--border); border-radius: 16px; background: #dce1ec; cursor: pointer; }
+.coder-toggle input::before { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.coder-toggle input:checked { background: var(--accent); border-color: var(--accent); }
+.coder-toggle input:checked::before { transform: translateX(16px); }
+.coder-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.coder-picker select { max-width: 100%; }
+.code-typing #prompt { font-size: clamp(13px, 2vw, 19px); }
+.code-typing [data-line-break]::before { content: '↵'; color: #62598f; }

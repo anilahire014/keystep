@@ -42,6 +42,10 @@ A static hosting copy still supports guest practice. Account holders can import 
 
 Corrected typos retain their first-attempt penalty. WPM uses the number of correctly advanced characters divided by five and by elapsed minutes. A lesson accuracy pass requires at least 95% first-attempt accuracy. Two passes are recommended before moving on, and learners can manually choose any stage. Weak-key ranking uses the error rate on keys with three or more first attempts. Fixed-duration tests share a rotating passage bank. My Progress compares runs of the same duration and tracks your 30 and 40 WPM results.
 
+## Coder practice
+
+In **Practice**, turn the **Coder practice** switch on to choose from 24 sets covering common symbols, Python, JavaScript, HTML/CSS, SQL/JSON, and expert drills. Type the code exactly, using spaces to indent and Enter at each line-break marker. The expert drills use a Keystep practice target of 60 WPM with 98% first-attempt accuracy. Coder sessions are saved in history and have separate completion counts. Turn the switch off to return to regular typing.
+
 ## Typing Coach
 
 Choose a practice path for everyday typing, office work, or job-test preparation. A coaching round measures one key or letter pair in a baseline passage, gives you a targeted drill, then checks the same skill in a different passage. Finish an unfinished round from Typing Coach. The weekly report compares the last seven local calendar days with the seven before them. It compares speed and accuracy using one-minute tests only.

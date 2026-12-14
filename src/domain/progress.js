@@ -1,6 +1,7 @@
 export const emptyProgress = () => ({ sessions: [], keys: {} });
 
 export function recordSession(progress, entry, attempts) {
+  if (entry.mode === 'coder') return { sessions: [...progress.sessions, entry], keys: progress.keys };
   const keys = { ...progress.keys };
   for (const { key, correct } of attempts) {
     const id = key.toLowerCase();

@@ -58,7 +58,7 @@ function rankMistakes(entries) {
 }
 
 export function analyzeProgress(progress, duration, goal) {
-  const recent = progress.sessions.slice(-20);
+  const recent = progress.sessions.filter(entry => entry.mode !== 'coder').slice(-20);
   const keys = combine(recent, 'keys');
   const pairs = combine(recent, 'pairs');
   const hasRecentAnalysis = keys.size > 0;
