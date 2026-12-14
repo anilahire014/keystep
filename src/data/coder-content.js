@@ -1,4 +1,8 @@
-export const coderGroups = [
+import { coderPython } from './coder-python.js';
+import { coderMySQL } from './coder-mysql.js';
+import { coderJavaScript } from './coder-javascript.js';
+
+const originalGroups = [
   [
     "Symbols",
     [
@@ -127,7 +131,53 @@ export const coderGroups = [
   ]
 ];
 
-export const coderSets = coderGroups.flatMap(([group, sets]) =>
-  sets.map(([title, text]) => ({ group, title, text, expert: group === 'Expert drills' })));
+const originalDescriptions = [
+  ["Symbols","Basics","Balanced delimiters","Brackets index a list while braces contain object fields. Practice closing quotes, brackets, and braces in the right order."],
+  ["Symbols","Basics","Boolean expressions","Parentheses group decisions. Comparison operators and && or || keep the conditions explicit."],
+  ["Symbols","Basics","Escaping backslashes and quotes","A backslash before a quote keeps the quote inside the string. A doubled backslash represents one literal backslash."],
+  ["Symbols","Intermediate","Arrow functions and fallbacks","The arrow defines a small function. The ?? operator supplies a default for null or undefined, then += updates the total."],
+  ["Python","Basics","A running total","Each indented statement belongs to the loop. The print line is outside the loop and runs after all prices are added."],
+  ["Python","Basics","Dictionary fallback","get returns the matching value or the supplied default. Looking up open returns 0 because the key is missing."],
+  ["Python","Intermediate","Default arguments and f-strings","The default currency is USD. The f-string formats the amount with exactly two decimal places."],
+  ["Python","Intermediate","Conditional comprehensions","The comprehension reads the name field only for rows where active is true."],
+  ["JavaScript","Intermediate","Array mapping and object destructuring","The function receives each user and extracts two properties. map builds a new array of full names."],
+  ["JavaScript","Intermediate","Optional chaining and nullish fallback","Optional chaining stops safely on a missing object. The default is used only for null or undefined."],
+  ["JavaScript","Intermediate","Reduce to an order total","The accumulator starts at zero and grows by the value of each order item."],
+  ["JavaScript","Intermediate","Shallow merge and destructuring","Later fields override earlier defaults. Destructuring reads the final limit and sort properties into names."],
+  ["HTML and CSS","Basics","Form controls and labels","The label's for attribute matches the input id. The name is used as the value's key when the form submits."],
+  ["HTML and CSS","Basics","Semantic navigation","The nav element gives links a navigation landmark. aria-label distinguishes this landmark from others on the page."],
+  ["HTML and CSS","Intermediate","Responsive layout primitives","repeat creates two equal tracks. minmax(0, 1fr) allows each column to shrink, and gap adds space between cards."],
+  ["HTML and CSS","Intermediate","Focus and disabled states","focus-visible adds a clear keyboard focus outline. The attribute selector styles buttons with the disabled attribute."],
+  ["MySQL","Basics","Filter and sort a result","WHERE keeps rows at or below their reorder level. ORDER BY arranges the matching rows from lowest stock upward."],
+  ["MySQL","Intermediate","Grouped aggregates","The query filters paid orders before grouping by region. SUM derives one total per region."],
+  ["JSON","Basics","Structured configuration","Objects group settings by key. The nested array lists two statuses, and true is a JSON boolean."],
+  ["JSON","Basics","Array of records and null values","Each array element is an order object. null expresses an absent next page while quantity zero remains a numeric value."],
+  ["Python","Advanced","Normalize and deduplicate","strip and lower standardize each label. The set removes duplicates and sorted returns a predictable order."],
+  ["JavaScript","Advanced","Transformation pipeline","Filter removes nonnumeric scores. Sorting ranks points and breaks ties by name, then map shapes each result."],
+  ["MySQL","Advanced","Join, group, and filter aggregates","JOIN associates each order with a customer. HAVING evaluates the order count after grouping."],
+  ["Python","Advanced","Build and rank reorder rows","max clamps quantity to zero. The sort key puts larger shortages first and uses SKU for ties."]
+];
+
+const original = originalGroups.flatMap(([, sets]) => sets).map(([title, text], index) => {
+  const [track, level, concept, explanation] = originalDescriptions[index];
+  return { title, text, track, level, concept, explanation };
+});
+
+export const coderTracks = ['Python', 'MySQL', 'JavaScript', 'Symbols', 'HTML and CSS', 'JSON'];
+export const coderLevels = ['Basics', 'Intermediate', 'Advanced'];
+
+export const coderSets = [
+  ...original,
+  ...coderPython.map(set => ({ ...set, track: 'Python' })),
+  ...coderMySQL.map(set => ({ ...set, track: 'MySQL' })),
+  ...coderJavaScript.map(set => ({ ...set, track: 'JavaScript' }))
+].map(set => ({ ...set, expert: set.level === 'Advanced' }));
+
+export function coderTrackSets(track) {
+  return coderSets.map((set, index) => ({ ...set, index }))
+    .filter(set => set.track === track)
+    .sort((a, b) => coderLevels.indexOf(a.level) - coderLevels.indexOf(b.level)
+      || Number(a.index < original.length) - Number(b.index < original.length));
+}
 
 export const expertCoderGoal = { wpm: 60, accuracy: 98 };

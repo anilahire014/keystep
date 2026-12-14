@@ -217,3 +217,10 @@ td, th { padding: 9px 4px; border-bottom: 1px solid var(--border); }
 .coder-picker select { max-width: 100%; }
 .code-typing #prompt { font-size: clamp(13px, 2vw, 19px); }
 .code-typing [data-line-break]::before { content: '↵'; color: #62598f; }
+
+.coder-selectors { display: flex; flex-wrap: wrap; gap: 9px 16px; margin-top: 12px; }
+.coder-selectors label { min-width: 0; }
+.coder-selectors select { max-width: 100%; text-overflow: ellipsis; }
+.coder-concept { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 6px; background: #f6f3ff; }
+.coder-concept h3 { margin: 0; font-size: 16px; }
+.coder-concept p:last-child { color: var(--muted); }

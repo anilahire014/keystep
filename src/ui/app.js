@@ -1,4 +1,4 @@
-import { coderGroups, coderSets, expertCoderGoal } from '../data/coder-content.js';
+import { coderLevels, coderSets, coderTracks, coderTrackSets, expertCoderGoal } from '../data/coder-content.js';
 import { coachedText, pathPassage, practicePaths, supportsCoaching } from '../data/coaching-content.js';
 import { coachingComparison, coachingSample, nextCoachingPhase } from '../domain/coaching.js';
 import { showCoach, mountWeeklyReport } from './coaching-view.js';
@@ -21,6 +21,7 @@ let progress = loadProgress();
 let mode = 'lesson';
 let regularMode = mode;
 let selectedCoderSet = null;
+let coderTrack = 'Python';
 let selectedLesson = Math.max(0, lessons.findIndex((_, index) => mastery(progress, index) < 2));
 if (lessons.every((_, index) => mastery(progress, index) >= 2)) selectedLesson = lessons.length - 1;
 let selectedSet = null;
@@ -101,9 +102,11 @@ function showPractice() {
   const coder = mode === 'coder';
   const coderResults = coder ? progress.sessions.filter(entry => entry.mode === 'coder') : [];
   const completedCoderSets = new Set(coderResults.map(entry => entry.coderSet));
-  if (coder && selectedCoderSet === null) {
-    selectedCoderSet = Math.max(0, coderSets.findIndex((_, index) => !completedCoderSets.has(index)));
+  const trackSets = coder ? coderTrackSets(coderTrack) : [];
+  if (coder && !trackSets.some(set => set.index === selectedCoderSet)) {
+    selectedCoderSet = (trackSets.find(set => !completedCoderSets.has(set.index)) ?? trackSets[0]).index;
   }
+  const nextCodeSet = coder ? trackSets[trackSets.findIndex(set => set.index === selectedCoderSet) + 1] : null;
   const codeSet = coder ? coderSets[selectedCoderSet] : null;
   const lesson = lessons[selectedLesson];
   const weak = weakKeys(progress);
@@ -128,7 +131,7 @@ function showPractice() {
     : mode === 'lesson' ? lesson.title : mode === 'review' ? 'Weak-key review' : mode === 'placement' ? 'Find your level'
     : mode === 'transfer' ? 'Apply it in a sentence' : goal === null ? 'Typing test' : goal + ' WPM test';
   const subtitle = coder
-    ? codeSet.group + (codeSet.expert ? ' · Challenge target: ' + expertCoderGoal.wpm
+    ? codeSet.track + ' · ' + codeSet.level + (codeSet.expert ? ' · Challenge target: ' + expertCoderGoal.wpm
       + ' WPM at ' + expertCoderGoal.accuracy + '% first-attempt accuracy.' : '')
     : phase ? coachingHeads[phase][1] + ' Target: ' + coachingRun.target.toUpperCase() + '.'
     : mode === 'path' ? practicePaths[practicePath].detail
@@ -155,7 +158,13 @@ function showPractice() {
       <div class="panel-head"><div><p class="eyebrow session-label"></p><h2 id="session-title"></h2>
       <p id="session-detail"></p></div>
       ${mode === 'test' && goal === null ? '<label class="duration">Duration <select><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label>' : ['lesson', 'review'].includes(mode) ? '<label class="hints"><input type="checkbox" checked> Key hints</label>' : ''}</div>
-      ${coder ? '<p><label class="duration coder-picker">Code set <select id="coder-set"></select></label></p>' : ''}
+      ${coder ? `<div class="coder-selectors">
+        <label class="duration coder-picker">Track <select id="coder-track"></select></label>
+        <label class="duration coder-picker">Code set <select id="coder-set"></select></label>
+      </div>
+      <aside class="coder-concept" aria-labelledby="coder-concept-title">
+        <p class="eyebrow">CONCEPT</p><h3 id="coder-concept-title"></h3><p id="coder-explanation"></p>
+      </aside>` : ''}
       ${mode === 'lesson' ? '<p><label class="duration">Practice set <select id="practice-set"></select></label></p>' : ''}
       <div class="metrics">
         <div><span id="speed">–</span><small>WPM</small></div>
@@ -191,13 +200,24 @@ function showPractice() {
   };
   const codeMenu = find('#coder-set');
   if (codeMenu) {
-    let index = 0;
-    for (const [group, sets] of coderGroups) {
+    find('#coder-concept-title').textContent = codeSet.concept;
+    find('#coder-explanation').textContent = codeSet.explanation;
+    const trackMenu = find('#coder-track');
+    for (const track of coderTracks) trackMenu.add(new Option(track, track));
+    trackMenu.value = coderTrack;
+    trackMenu.onchange = () => {
+      coderTrack = trackMenu.value;
+      showRoute();
+      app.querySelector('#coder-track').focus();
+    };
+    for (const level of coderLevels) {
+      const sets = trackSets.filter(set => set.level === level);
+      if (!sets.length) continue;
       const options = document.createElement('optgroup');
-      options.label = group;
-      for (const [title] of sets) {
+      options.label = level;
+      for (const { title, index } of sets) {
         const label = title + (completedCoderSets.has(index) ? ' · Completed' : '');
-        options.append(new Option(label, index++));
+        options.append(new Option(label, index));
       }
       codeMenu.append(options);
     }
@@ -358,8 +378,8 @@ function showPractice() {
           .slice(0, 4).map(([key, count]) => (key === '\n' ? 'Enter' : key === ' ' ? 'Space' : key) + ' × ' + count).join(', ');
         results.insertBefore(note, actions);
       }
-      if (selectedCoderSet + 1 < coderSets.length) addAction('Next code set', () => {
-        selectedCoderSet++;
+      if (nextCodeSet) addAction('Next code set', () => {
+        selectedCoderSet = nextCodeSet.index;
         showRoute();
         app.querySelector('#typing-input').focus();
       });
