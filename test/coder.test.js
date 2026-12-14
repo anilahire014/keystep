@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { expectedCoderResult, technicalCoderTrace } from '../src/data/coder-results.js';
 import { coderSets } from '../src/data/coder-content.js';
 import { coderVariationCount, coderVariations, completedCoderVariations } from '../src/data/coder-variations.js';
 import { analyzeProgress } from '../src/domain/analytics.js';
@@ -72,4 +73,25 @@ test('older coder history counts as snippet one and repeated runs count once', (
   assert.deepEqual([...completed.get(4)], [0, 1]);
   assert.deepEqual([...completed.get(23)], [14]);
   assert.equal(completed.size, 2);
+});
+
+test('all snippets have an expected result and technical steps refer to actual lines', () => {
+  for (const [index, topic] of coderSets.entries()) {
+    for (const [variant, snippet] of coderVariations(topic).entries()) {
+      const result = expectedCoderResult(index, variant);
+      assert.ok(result.kind && result.display && typeof result.context === 'string', topic.title);
+      const lines = snippet.text.split('\n');
+      for (const step of technicalCoderTrace(topic.track, snippet.text)) {
+        assert.equal(step.code, lines[step.line - 1].trim());
+        assert.ok(step.explanation);
+      }
+    }
+  }
+  const arithmetic = coderSets.findIndex(topic => topic.title === 'Variables and numbers');
+  assert.equal(expectedCoderResult(arithmetic, 0).display, '37.5');
+  assert.equal(expectedCoderResult(arithmetic, 1).display, '7.5');
+
+  const sql = coderSets.findIndex(topic => topic.title === 'Explain a filtered query');
+  assert.equal(expectedCoderResult(sql, 0).kind, 'Plan to inspect');
+  assert.match(expectedCoderResult(sql, 0).context, /live schema/);
 });

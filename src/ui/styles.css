@@ -224,3 +224,11 @@ td, th { padding: 9px 4px; border-bottom: 1px solid var(--border); }
 .coder-concept { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 6px; background: #f6f3ff; }
 .coder-concept h3 { margin: 0; font-size: 16px; }
 .coder-concept p:last-child { color: var(--muted); }
+
+.coder-result { margin-top: 12px; padding: 10px 13px; border: 1px solid var(--border); border-radius: 8px; }
+.coder-result summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+.coder-result h3 { margin: 10px 0 5px; font-size: 15px; }
+.coder-result pre { margin: 0; padding: 9px; background: #f6f7fb; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.coder-result ol { padding-left: 20px; margin: 0; }
+.coder-result li { margin: 7px 0; }
+.coder-result li code { overflow-wrap: anywhere; }

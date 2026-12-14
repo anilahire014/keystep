@@ -1,3 +1,4 @@
+import { expectedCoderResult, technicalCoderTrace } from '../data/coder-results.js';
 import { coderVariationCount, coderVariations, completedCoderVariations } from '../data/coder-variations.js';
 import { coderLevels, coderSets, coderTracks, coderTrackSets, expertCoderGoal } from '../data/coder-content.js';
 import { coachedText, pathPassage, practicePaths, supportsCoaching } from '../data/coaching-content.js';
@@ -174,7 +175,14 @@ function showPractice() {
       </div>
       <aside class="coder-concept" aria-labelledby="coder-concept-title">
         <p class="eyebrow">CONCEPT</p><h3 id="coder-concept-title"></h3><p id="coder-explanation"></p>
-      </aside>` : ''}
+      </aside>
+      <details class="coder-result">
+        <summary>Expected result and technical explanation</summary>
+        <p class="detail" id="coder-result-context"></p>
+        <h3 id="coder-result-kind"></h3>
+        <pre id="coder-result-output"></pre>
+        <h3>How the code works</h3><ol id="coder-result-trace"></ol>
+      </details>` : ''}
       ${mode === 'lesson' ? '<p><label class="duration">Practice set <select id="practice-set"></select></label></p>' : ''}
       <div class="metrics">
         <div><span id="speed">–</span><small>WPM</small></div>
@@ -212,6 +220,28 @@ function showPractice() {
   if (codeMenu) {
     find('#coder-concept-title').textContent = codeSet.concept;
     find('#coder-explanation').textContent = snippet.explanation;
+    const result = expectedCoderResult(selectedCoderSet, selectedCoderVariation);
+    find('#coder-result-kind').textContent = result.kind;
+    find('#coder-result-output').textContent = result.display;
+    const context = find('#coder-result-context');
+    context.textContent = result.context;
+    context.hidden = !result.context;
+    const trace = find('#coder-result-trace');
+    const steps = technicalCoderTrace(codeSet.track, snippet.text);
+    if (!steps.length) {
+      const item = document.createElement('li');
+      item.textContent = snippet.explanation;
+      trace.append(item);
+    }
+    for (const step of steps) {
+      const item = document.createElement('li');
+      const code = document.createElement('code');
+      code.textContent = 'Line ' + step.line + ' · ' + step.code;
+      const description = document.createElement('p');
+      description.textContent = step.explanation;
+      item.append(code, description);
+      trace.append(item);
+    }
     const variation = find('#coder-variation');
     snippets.forEach((item, index) => {
       variation.add(new Option((index + 1) + '. ' + item.title + (completedSnippets.has(index) ? ' · Completed' : ''), index));
