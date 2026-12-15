@@ -1,7 +1,7 @@
 export const emptyProgress = () => ({ sessions: [], keys: {} });
 
 export function recordSession(progress, entry, attempts) {
-  if (entry.mode === 'coder') return { sessions: [...progress.sessions, entry], keys: progress.keys };
+  if (entry.mode === 'coder') return { ...progress, sessions: [...progress.sessions, entry], keys: progress.keys };
   const keys = { ...progress.keys };
   for (const { key, correct } of attempts) {
     const id = key.toLowerCase();
@@ -9,7 +9,7 @@ export function recordSession(progress, entry, attempts) {
     const previous = keys[id] ?? { attempts: 0, misses: 0 };
     keys[id] = { attempts: previous.attempts + 1, misses: previous.misses + Number(!correct) };
   }
-  return { sessions: [...progress.sessions, entry], keys };
+  return { ...progress, sessions: [...progress.sessions, entry], keys };
 }
 
 export function weakKeys(progress) {

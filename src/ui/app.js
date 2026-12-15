@@ -1,3 +1,5 @@
+import { showOfficeAssessment } from './office-assessment-view.js';
+import { officeVariants } from '../data/office-assessment.js';
 import { expectedCoderResult, technicalCoderTrace } from '../data/coder-results.js';
 import { coderVariationCount, coderVariations, completedCoderVariations } from '../data/coder-variations.js';
 import { coderLevels, coderSets, coderTracks, coderTrackSets, expertCoderGoal } from '../data/coder-content.js';
@@ -36,11 +38,12 @@ let reviewTarget;
 let coachingRun;
 let practicePath;
 let stopSession = () => {};
+let officeVersion = null;
 
 function showRoute() {
   stopSession();
   const [section, lessonId] = location.hash.slice(1).split('/');
-  const route = ['course', 'progress', 'excel', 'python', 'profile', 'coach'].includes(section) ? section : 'practice';
+  const route = ['course', 'progress', 'excel', 'python', 'profile', 'coach', 'job-practice'].includes(section) ? section : 'practice';
   for (const link of document.querySelectorAll('.sidebar nav a')) {
     if (link.hash === '#' + route) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -49,6 +52,17 @@ function showRoute() {
   else if (route === 'progress') showProgress();
   else if (route === 'excel') showExcel(app, lessonId);
   else if (route === 'python') showPython(app, lessonId);
+  else if (route === 'job-practice') showOfficeAssessment(app, lessonId, progress, {
+    startTyping: (version, goal) => {
+      duration = 60;
+      speedGoal = goal;
+      openPractice('test', selectedLesson, version);
+    },
+    saveWorkbookResult: (version, checks) => {
+      progress = { ...progress, officeResults: { ...progress.officeResults, [version]: { checks } } };
+      return saveProgress(progress);
+    }
+  });
   else if (route === 'coach') openCoach();
   else if (route === 'profile') showAccount(app, lessonId);
   else showPractice();
@@ -60,7 +74,8 @@ function showRoute() {
   }
 }
 
-function openPractice(nextMode, lesson = selectedLesson) {
+function openPractice(nextMode, lesson = selectedLesson, workplace = null) {
+  officeVersion = workplace;
   mode = nextMode;
   if (mode !== 'coder') regularMode = mode;
   if (lesson !== selectedLesson) selectedSet = null;
@@ -130,14 +145,15 @@ function showPractice() {
   const offset = progress.sessions.filter(entry => entry.mode === mode).length;
   const goal = mode === 'test' ? speedGoal : null;
   const testDuration = goal === null ? duration : 60;
-  const prompt = coder ? snippet.text : phase ? coachedText(coachingRun, phase)
+  const workplace = officeVersion ? officeVariants[officeVersion] : null;
+  const prompt = workplace ? workplace.passage : coder ? snippet.text : phase ? coachedText(coachingRun, phase)
     : mode === 'path' ? pathPassage(practicePath, progress.sessions.filter(entry => entry.path === practicePath).length)
     : mode === 'lesson' ? lessonText(selectedLesson, setIndex)
     : mode === 'review' ? reviewText(target ?? 'a', offset)
     : mode === 'placement' ? placementText
     : mode === 'transfer' ? transferText(transferTarget, offset) : benchmarkText(offset, testDuration);
   const session = new TypingSession(prompt, mode === 'test' ? testDuration : null);
-  const heading = coder ? codeSet.title : phase ? coachingHeads[phase][0] : mode === 'path' ? practicePaths[practicePath].title
+  const heading = workplace ? 'Office typing · ' + goal + ' WPM' : coder ? codeSet.title : phase ? coachingHeads[phase][0] : mode === 'path' ? practicePaths[practicePath].title
     : mode === 'lesson' ? lesson.title : mode === 'review' ? 'Weak-key review' : mode === 'placement' ? 'Find your level'
     : mode === 'transfer' ? 'Apply it in a sentence' : goal === null ? 'Typing test' : goal + ' WPM test';
   const subtitle = coder
@@ -154,13 +170,13 @@ function showPractice() {
   app.innerHTML = `
     <header class="page-header"><p class="eyebrow">YOUR TYPING STUDIO</p><h1>Practice</h1>
       <p>Build accuracy, find your rhythm, and get faster one session at a time.</p></header>
-    <label class="coder-toggle"><input id="coder-switch" type="checkbox" role="switch" ${coder ? 'checked' : ''}>
-      <span>Coder practice</span></label>
-    ${coder ? '' : `<div class="mode-bar" role="group" aria-label="Practice mode">
+    ${workplace ? '<a class="secondary" href="#job-practice/' + officeVersion + '">Back to assessment</a>' : `<label class="coder-toggle"><input id="coder-switch" type="checkbox" role="switch" ${coder ? 'checked' : ''}>
+      <span>Coder practice</span></label>`}
+    ${coder || workplace ? '' : `<div class="mode-bar" role="group" aria-label="Practice mode">
       <button data-mode="lesson">Guided lesson</button><button data-mode="review">Weak-key review</button>
       <button data-mode="test">Speed test</button>
     </div>`}
-    ${mode === 'test' ? `<div class="mode-bar" role="group" aria-label="Speed test target">
+    ${mode === 'test' && !workplace ? `<div class="mode-bar" role="group" aria-label="Speed test target">
       <button data-goal="">Open test</button>
       ${[...new Set([...speedGoals, currentAccount()?.profile.goal ?? 40])].map(value => '<button data-goal="' + value + '">' + value + ' WPM</button>').join('')}
     </div>` : ''}
@@ -207,7 +223,7 @@ function showPractice() {
     : mode === 'review' ? (target ? 'PERSONALIZED PRACTICE' : 'WARM-UP') : mode === 'placement' ? 'PLACEMENT CHECK'
     : mode === 'transfer' ? 'FOLLOW-UP PRACTICE' : 'TIMED BENCHMARK';
   const coderSwitch = find('#coder-switch');
-  coderSwitch.onchange = () => {
+  if (coderSwitch) coderSwitch.onchange = () => {
     if (coderSwitch.checked) {
       regularMode = mode;
       openPractice('coder');
@@ -386,6 +402,7 @@ function showPractice() {
       analysis: summarizeAttempts(session.firstAttempts),
       ...(coaching ? { coaching } : {}),
       ...(mode === 'path' ? { path: practicePath } : {}),
+      ...(workplace ? { officeVersion } : {}),
       ...(coder ? { coderSet: selectedCoderSet, coderVariation: selectedCoderVariation, ...(codeSet.expert ? { coderPassed } : {}) } : {}),
       ...(mode === 'lesson' ? { practiceSet: setIndex } : {}), date: new Date().toISOString()
     }, session.firstAttempts);
@@ -470,7 +487,8 @@ function showPractice() {
     if (mode === 'lesson' && mastery(progress, selectedLesson) >= 2 && selectedLesson < lessons.length - 1) {
       addAction('Next lesson', () => openPractice('lesson', selectedLesson + 1));
     }
-    if (nextTarget && !phase && !coder && mode !== 'review') addAction('Review weak keys', () => openPractice('review'));
+    if (workplace) addAction('View assessment report', () => { location.hash = '#job-practice/' + officeVersion; });
+    if (nextTarget && !phase && !coder && !workplace && mode !== 'review') addAction('Review weak keys', () => openPractice('review'));
     addAction('View progress', () => { location.hash = '#progress'; });
     actions.firstElementChild.focus();
   }
@@ -579,7 +597,7 @@ function showProgress() {
   table.innerHTML = '<thead><tr><th>Session</th><th>Date</th><th>WPM</th><th>Accuracy</th></tr></thead><tbody></tbody>';
   progress.sessions.slice(-15).reverse().forEach(entry => {
     const label = entry.mode === 'lesson' ? lessons[entry.lesson]?.title ?? 'Guided lesson'
-      : entry.mode === 'test' ? (entry.goal ? entry.goal + ' WPM test · ' + (entry.passed ? 'Passed' : 'Below target') : entry.duration / 60 + '-minute test')
+      : entry.mode === 'test' ? (entry.officeVersion ? 'Office assessment · ' + entry.goal + ' WPM' : entry.goal ? entry.goal + ' WPM test · ' + (entry.passed ? 'Passed' : 'Below target') : entry.duration / 60 + '-minute test')
       : entry.mode === 'coder' ? 'Coder · ' + (coderSets[entry.coderSet]?.title ?? 'Code practice') + ' · Snippet ' + ((entry.coderVariation ?? 0) + 1)
       : entry.coaching ? (coachingHeads[entry.coaching.phase]?.[0] ?? 'Typing Coach')
       : entry.path ? (practicePaths[entry.path]?.title ?? 'Practice path')

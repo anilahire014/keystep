@@ -232,3 +232,12 @@ td, th { padding: 9px 4px; border-bottom: 1px solid var(--border); }
 .coder-result ol { padding-left: 20px; margin: 0; }
 .coder-result li { margin: 7px 0; }
 .coder-result li code { overflow-wrap: anywhere; }
+
+.office-title { margin: 14px 0 0; }
+.office-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.office-upload { display: grid; gap: 8px; justify-items: start; margin-top: 16px; }
+.office-upload input { max-width: 100%; }
+.office-checks li { padding: 3px 0; }
+.office-checks li[data-status="correct"] { color: #145640; }
+.office-checks li[data-status="incorrect"] { color: #842644; }
+.mode-bar a[aria-current] { background: var(--accent); color: white; }

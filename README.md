@@ -57,3 +57,7 @@ Choose Excel in the sidebar for 20 exercises across beginner foundations, office
 ## Python course
 
 Choose Python in the sidebar for 22 core modules and 52 exercises. Download and edit a starter `.py` file, then run it from a terminal with `py -3 filename.py` on Windows or `python3 filename.py` on macOS or Linux. Each module includes a worked example, an output prediction, and an animation that highlights the relevant code lines and shows changing values. Each script includes checks that show expected and actual values on failure. Download the solution when you want to compare approaches. Python exercises use only the standard library, and completion is saved separately in the browser.
+
+## Office Assistant assessment
+
+Open **Job Practice**, choose Version A or B, and take the one-minute workplace typing test at 30 or 40 WPM. Download the matching invoice workbook. Complete E4:E11 and E14:E16, recalculate, and save the workbook as `.xlsx` in Excel. Select the saved copy and choose **Check workbook**. Keystep reads the saved cell values locally, shows a cell-by-cell score, and links to the lesson for the first result to review. Use the other version to retry with different data. The workbook stays in your browser. Your account or guest history stores the score and check statuses.
